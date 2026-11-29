@@ -172,12 +172,16 @@ def description_point_size(text: str) -> float:
     return 6.4
 
 
-def description_html(text: str) -> tuple[float, int]:
-    """Размер и число целых строк, которые помещаются на странице без обрезки букв."""
+def description_html(text: str) -> tuple[str, int]:
+    """Размер и число целых строк, которые помещаются на странице без обрезки букв.
+
+    Размер — строка с точкой. В русской локали шаблон превратил бы 6.4 в «6,4»,
+    и браузер выбросил бы такой font-size.
+    """
     size = description_point_size(text)
     line_mm = size * 25.4 / 72.0 * 1.2
     lines = max(1, int(9.4 / line_mm))
-    return size, lines
+    return f'{size:.1f}', lines
 
 
 def tag_context(product: Product, printed_on: str, company: str) -> dict:
