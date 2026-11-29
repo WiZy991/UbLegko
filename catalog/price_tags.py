@@ -172,16 +172,49 @@ def description_point_size(text: str) -> float:
     return 6.4
 
 
-def description_html(text: str) -> tuple[str, int]:
-    """Размер и число целых строк, которые помещаются на странице без обрезки букв.
+def _wrap_count(words: list[str], per_line: int) -> int:
+    lines = 1
+    col = 0
+    for word in words:
+        remaining = word
+        while remaining:
+            room = per_line - col - (1 if col else 0)
+            if room <= 0:
+                lines += 1
+                col = 0
+                continue
+            if len(remaining) <= room:
+                col += (1 if col else 0) + len(remaining)
+                break
+            if col:
+                lines += 1
+                col = 0
+                continue
+            col = room
+            remaining = remaining[room:]
+            if remaining:
+                lines += 1
+                col = 0
+    return lines
 
-    Размер — строка с точкой. В русской локали шаблон превратил бы 6.4 в «6,4»,
-    и браузер выбросил бы такой font-size.
+
+def description_html(text: str) -> tuple[str, int]:
+    """Размер и число целых строк для страницы.
+
+    Размер — строка с точкой: в русской локали 6.4 стало бы «6,4», и браузер
+    выбросил бы такой font-size.
     """
-    size = description_point_size(text)
-    line_mm = size * 25.4 / 72.0 * 1.2
-    lines = max(1, int(9.4 / line_mm))
-    return f'{size:.1f}', lines
+    words = (text or '').split()
+    if not words:
+        return '8.0', 1
+    for size in (8.4, 7.8, 7.2, 6.6):
+        em = size * 25.4 / 72.0
+        per_line = max(6, int(_DESC_WIDTH_MM / (em * 0.48)))
+        needed = _wrap_count(words, per_line)
+        max_lines = max(1, int(10.0 / (em * 1.05)))
+        if needed <= max_lines:
+            return f'{size:.1f}', min(needed, max_lines)
+    return '6.6', max(1, int(10.0 / (6.6 * 25.4 / 72.0 * 1.05)))
 
 
 def tag_context(product: Product, printed_on: str, company: str) -> dict:

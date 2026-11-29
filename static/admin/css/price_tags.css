@@ -234,7 +234,7 @@
   border: 0.2mm dotted #222;
   padding: 1.1mm 1.3mm 0.7mm;
   display: grid;
-  grid-template-rows: 8.2mm 10.8mm 10mm 7.2mm;
+  grid-template-rows: 8.2mm 10.6mm 10.2mm 7.2mm;
   overflow: hidden;
   font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
   -webkit-print-color-adjust: exact;
@@ -247,6 +247,8 @@
 .tag__foot {
   display: flex;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .tag__top {
@@ -273,14 +275,12 @@
 .tag__mid {
   align-items: flex-start;
   gap: 0.6mm;
-  height: 10.8mm;
-  overflow: hidden;
 }
 
 .tag__desc {
   flex: 1 1 auto;
   min-width: 0;
-  height: 9.4mm;
+  max-height: 10.2mm;
   overflow: hidden;
 }
 
@@ -288,13 +288,13 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 8pt;
-  line-height: 1.2;
+  font-size: 7.2pt;
+  line-height: 1.05;
 }
 
 .tag__old {
   flex: 0 0 16.2mm;
-  height: 10.8mm;
+  align-self: flex-start;
   text-align: right;
   overflow: hidden;
 }
@@ -322,7 +322,7 @@
 
 .tag__old-rub {
   font-family: "Fjalla One", "Arial Black", Impact, sans-serif;
-  font-size: 10pt;
+  font-size: 13pt;
 }
 
 .tag__old-kop {
@@ -340,10 +340,8 @@
 }
 
 .tag__price-row {
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  height: 10mm;
-  overflow: hidden;
 }
 
 .tag__badge-slot {
@@ -426,14 +424,12 @@ html[data-bs-theme="light"] .app-main .tag__badge span,
   align-items: flex-end;
   justify-content: space-between;
   gap: 1mm;
-  height: 7.2mm;
-  overflow: hidden;
 }
 
 .tag__code {
   min-width: 0;
   flex: 1 1 auto;
-  align-self: stretch;
+  align-self: flex-start;
 }
 
 .tag__sku {
