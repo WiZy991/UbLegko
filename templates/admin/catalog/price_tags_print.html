@@ -43,9 +43,9 @@
     document.querySelectorAll(".tag__desc-text").forEach(function (el) {
       var box = el.parentElement;
       if (!box) return;
-      var size = 6.6;
+      var size = 8.4;
       el.style.lineHeight = "1.08";
-      for (var s = 10; s >= 6.6; s -= 0.4) {
+      for (var s = 8.4; s >= 6.6; s -= 0.4) {
         el.style.fontSize = s.toFixed(1) + "pt";
         if (el.scrollHeight <= box.clientHeight + 1) {
           size = s;

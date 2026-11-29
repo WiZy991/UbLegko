@@ -209,12 +209,12 @@ def description_html(text: str) -> tuple[str, int]:
         return '8.0', 1
     for size in (8.4, 7.8, 7.2, 6.6):
         em = size * 25.4 / 72.0
-        per_line = max(6, int(_DESC_WIDTH_MM / (em * 0.48)))
+        per_line = max(6, int(_DESC_WIDTH_MM / (em * 0.45)))
         needed = _wrap_count(words, per_line)
-        max_lines = max(1, int(10.0 / (em * 1.05)))
+        max_lines = max(1, int(14.0 / (em * 1.08)))
         if needed <= max_lines:
-            return f'{size:.1f}', min(needed, max_lines)
-    return '6.6', max(1, int(10.0 / (6.6 * 25.4 / 72.0 * 1.05)))
+            return f'{size:.1f}', needed
+    return '6.6', max(1, int(14.0 / (6.6 * 25.4 / 72.0 * 1.08)))
 
 
 def tag_context(product: Product, printed_on: str, company: str) -> dict:

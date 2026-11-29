@@ -145,7 +145,8 @@ def _draw_old_price(pdf, right, top, tag) -> float:
     label_h = _pt(6.5) * 1.05
     _write(pdf, right - label_w, top, label_w, label_h, label, align='R')
 
-    y = top + label_h + 0.4
+    # Глифы Fjalla сидят выше ячейки, поэтому зазор больше, чем на странице.
+    y = top + label_h + 1.2
     old_rubles = str(tag.get('old_rubles') or '')
     old_kopecks = str(tag.get('old_kopecks') or '')
     pdf.set_font('Fjalla', '', 11)
@@ -207,10 +208,10 @@ def _desc_layout(pdf, text: str, width: float, box_h: float, preferred: float):
         sizes = [6.2]
     chosen = sizes[-1]
     lines: list[str] = []
-    line_h = _pt(chosen) * 1.15
+    line_h = _pt(chosen) * 1.08
     for candidate in sizes:
         pdf.set_font('Roboto', '', candidate)
-        natural = _pt(candidate) * 1.15
+        natural = _pt(candidate) * 1.08
         max_lines = max(1, int((box_h + 0.15) / natural))
         wrapped = _lines(pdf, text, width, max_lines)
         if not _text_fits(text, wrapped, max_lines):
@@ -223,7 +224,7 @@ def _desc_layout(pdf, text: str, width: float, box_h: float, preferred: float):
         break
     else:
         pdf.set_font('Roboto', '', chosen)
-        natural = _pt(chosen) * 1.15
+        natural = _pt(chosen) * 1.08
         max_lines = max(1, int((box_h + 0.15) / natural))
         lines = _lines(pdf, text, width, max_lines)
         line_h = natural
@@ -275,7 +276,7 @@ def _draw_tag(pdf, ox, oy, tag: dict):
         tag.get('description') or '',
         desc_w,
         max(4.0, price_top - desc_top),
-        float(tag.get('desc_pt') or 8),
+        8.4,
     )
     pdf.set_font('Roboto', '', size)
     for index, line in enumerate(desc_lines):
