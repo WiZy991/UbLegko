@@ -140,7 +140,7 @@ def _draw_old_price(pdf, right, top, tag) -> float:
     label_h = _pt(5.2) * 1.1
     _write(pdf, right - label_w, top, label_w, label_h, label, align='R')
 
-    y = top + label_h + 0.05
+    y = top + label_h + 1.1
     old_rubles = str(tag.get('old_rubles') or '')
     old_kopecks = str(tag.get('old_kopecks') or '')
     pdf.set_font('Fjalla', '', 10)
