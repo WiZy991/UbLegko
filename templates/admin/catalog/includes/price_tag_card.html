@@ -5,16 +5,7 @@
   </div>
   <div class="tag__mid">
     <div class="tag__desc">
-      <div class="tag__desc-text" style="font-size: {{ tag.desc_pt|default:8 }}pt; -webkit-line-clamp: {{ tag.desc_lines|default:3 }}">{{ tag.description }}</div>
-    </div>
-    <div class="tag__old">
-      {% if tag.promo %}
-        <div class="tag__old-label">Старая цена:</div>
-        <div class="tag__old-value">
-          <span class="tag__old-num"><span class="tag__old-rub">{{ tag.old_rubles }}</span><span class="tag__old-kop">{{ tag.old_kopecks }}</span></span>
-          <i>руб.</i>
-        </div>
-      {% endif %}
+      <div class="tag__desc-text">{{ tag.description }}</div>
     </div>
   </div>
   <div class="tag__price-row">
@@ -36,6 +27,15 @@
       </span>
     </div>
   </div>
+  {% if tag.promo %}
+    <div class="tag__old">
+      <div class="tag__old-label">Старая цена:</div>
+      <div class="tag__old-value">
+        <span class="tag__old-num"><span class="tag__old-rub">{{ tag.old_rubles }}</span><span class="tag__old-kop">{{ tag.old_kopecks }}</span></span>
+        <i>руб.</i>
+      </div>
+    </div>
+  {% endif %}
   <div class="tag__foot">
     <div class="tag__code">
       <div class="tag__sku">Код: {{ tag.sku }}</div>

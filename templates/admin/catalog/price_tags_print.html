@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <title>{{ title }}</title>
-  <link rel="stylesheet" href="{% static 'admin/css/price_tags.css' %}?v=20261129tags14">
+  <link rel="stylesheet" href="{% static 'admin/css/price_tags.css' %}?v=20261129tags15">
 </head>
 <body class="pricetags-print">
   <div class="pricetags-print__bar">
@@ -37,5 +37,38 @@
   {% else %}
     <p>Товары не выбраны.</p>
   {% endif %}
+<script>
+(function () {
+  function fit() {
+    document.querySelectorAll(".tag__desc-text").forEach(function (el) {
+      var box = el.parentElement;
+      if (!box) return;
+      var size = 6.6;
+      el.style.lineHeight = "1.05";
+      for (var s = 10; s >= 6.6; s -= 0.4) {
+        el.style.fontSize = s.toFixed(1) + "pt";
+        if (el.scrollHeight <= box.clientHeight + 1) {
+          size = s;
+          break;
+        }
+      }
+      el.style.fontSize = size.toFixed(1) + "pt";
+      el.style.lineHeight = "1.05";
+      var leading = 1.05;
+      for (var step = 1.1; step <= 1.65; step += 0.05) {
+        el.style.lineHeight = step.toFixed(2);
+        if (el.scrollHeight > box.clientHeight + 1) break;
+        leading = step;
+      }
+      el.style.lineHeight = leading.toFixed(2);
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fit);
+  } else {
+    fit();
+  }
+})();
+</script>
 </body>
 </html>
