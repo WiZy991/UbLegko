@@ -114,14 +114,15 @@ def _draw_price(pdf, left, right, top, tag):
     pdf.set_font('Fjalla', '', rub_size)
     rub_w = pdf.get_string_width(rubles)
     pdf.set_char_spacing(0)
-    block_w = rub_w + 0.35 + col_w
+    gap = 1.5
+    block_w = rub_w + gap + col_w
     block_x = max(left, right - block_w)
     rub_h = _pt(rub_size) * 0.78
     pdf.set_char_spacing(-0.03 * _pt(rub_size))
     pdf.set_font('Fjalla', '', rub_size)
     _write(pdf, block_x, top, rub_w, rub_h, rubles)
     pdf.set_char_spacing(0)
-    kop_x = block_x + rub_w + 0.35
+    kop_x = block_x + rub_w + gap
     pdf.set_font('Fjalla', '', 11)
     _write(pdf, kop_x, top + 0.1, col_w, _pt(11) * 0.9, kopecks, align='C')
     line_y = top + 0.1 + _pt(11) * 0.9
@@ -160,7 +161,7 @@ def _draw_old_price(pdf, right, top, tag) -> float:
     rise = total * 0.14
     pdf.set_draw_color(225, 6, 0)
     pdf.set_line_width(0.4)
-    pdf.line(x - 0.35, mid + rise / 2, x + total + 0.35, mid - rise / 2)
+    pdf.line(x - 0.25, mid + rise / 2, x + total + 0.65, mid - rise / 2)
     pdf.set_draw_color(17, 17, 17)
 
     pdf.set_font('Roboto', '', 4.5)
@@ -213,9 +214,13 @@ def _draw_tag(pdf, ox, oy, tag: dict):
         _write(pdf, left, oy + PAD_T + index * name_h, name_w, name_h, line)
     cursor = oy + PAD_T + max(len(name_lines), 1) * name_h + 0.3
 
+    # Fjalla рисует цифры правее измеренной ширины, Roboto — левее.
+    # Сдвигаем, чтобы старая цена и подпись встали на край «00 / руб.».
+    old_right = right - 0.8
+    meta_right = right + 1.15
     old_w = 0.0
     if tag.get('promo'):
-        old_w = _draw_old_price(pdf, right, cursor, tag) + 1.0
+        old_w = _draw_old_price(pdf, old_right, cursor, tag) + 1.0
     desc_w = max(4.0, inner_w - old_w)
     pdf.set_font('Roboto', '', 7)
     desc_h = _pt(7) * 1.15
@@ -231,7 +236,7 @@ def _draw_tag(pdf, ox, oy, tag: dict):
     _draw_price(pdf, price_left, right, price_y + 0.15, tag)
 
     meta_w = 22.0
-    meta_x = right - meta_w
+    meta_x = meta_right - meta_w
     meta_lines = [('Цена за: ' + (tag.get('unit') or 'шт'), 'B', 6.6)]
     if tag.get('country'):
         meta_lines.append((tag['country'], '', 5.2))
