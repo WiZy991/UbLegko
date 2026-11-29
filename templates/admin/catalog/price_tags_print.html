@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <title>{{ title }}</title>
-  <link rel="stylesheet" href="{% static 'admin/css/price_tags.css' %}?v=20261129tags15">
+  <link rel="stylesheet" href="{% static 'admin/css/price_tags.css' %}?v=20261129tags16">
 </head>
 <body class="pricetags-print">
   <div class="pricetags-print__bar">
@@ -44,7 +44,7 @@
       var box = el.parentElement;
       if (!box) return;
       var size = 6.6;
-      el.style.lineHeight = "1.05";
+      el.style.lineHeight = "1.08";
       for (var s = 10; s >= 6.6; s -= 0.4) {
         el.style.fontSize = s.toFixed(1) + "pt";
         if (el.scrollHeight <= box.clientHeight + 1) {
@@ -53,14 +53,7 @@
         }
       }
       el.style.fontSize = size.toFixed(1) + "pt";
-      el.style.lineHeight = "1.05";
-      var leading = 1.05;
-      for (var step = 1.1; step <= 1.65; step += 0.05) {
-        el.style.lineHeight = step.toFixed(2);
-        if (el.scrollHeight > box.clientHeight + 1) break;
-        leading = step;
-      }
-      el.style.lineHeight = leading.toFixed(2);
+      el.style.lineHeight = "1.08";
     });
   }
   if (document.readyState === "loading") {

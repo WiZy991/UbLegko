@@ -284,27 +284,32 @@
   overflow: hidden;
 }
 
+.tag--promo .tag__name {
+  max-width: calc(100% - 23mm);
+}
+
 .tag--promo .tag__desc {
-  padding-right: 21mm;
+  padding-right: 23mm;
 }
 
 .tag__desc-text {
+  margin: 0;
   font-size: 8pt;
-  line-height: 1.05;
+  line-height: 1.08;
 }
 
 .tag__old {
   position: absolute;
-  right: 1.3mm;
-  bottom: 18.2mm;
-  width: 18mm;
+  top: 5mm;
+  right: 1.2mm;
+  width: 22mm;
   text-align: right;
   z-index: 2;
 }
 
 .tag__old-label {
-  font-size: 5.2pt;
-  line-height: 1.1;
+  font-size: 8pt;
+  line-height: 1.05;
 }
 
 .tag__old-num {
@@ -325,19 +330,19 @@
 
 .tag__old-rub {
   font-family: "Fjalla One", "Arial Black", Impact, sans-serif;
-  font-size: 13pt;
+  font-size: 22pt;
 }
 
 .tag__old-kop {
   font-family: "Fjalla One", "Arial Black", Impact, sans-serif;
-  font-size: 5.5pt;
+  font-size: 10pt;
   vertical-align: top;
 }
 
 .tag__old-value i {
   display: block;
   font-style: normal;
-  font-size: 4.5pt;
+  font-size: 7pt;
   line-height: 1;
   text-align: right;
 }
