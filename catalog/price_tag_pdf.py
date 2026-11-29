@@ -4,6 +4,7 @@ from pathlib import Path
 
 from django.http import HttpResponse
 from fpdf import FPDF
+from fpdf.drawing_primitives import Transform
 
 from .price_tags import _ean13_bits
 
@@ -11,6 +12,9 @@ _FONT_DIR = Path(__file__).resolve().parent.parent / 'static' / 'admin' / 'fonts
 
 TAG_W = 58.0
 TAG_H = 38.0
+# Принтер уменьшает лист примерно до 56×36 мм. В файле ценник чуть крупнее,
+# чтобы на бумаге вышло 58×38 мм.
+PRINT_SCALE = 58.0 / 56.0
 PAD_X = 1.3
 PAD_T = 1.1
 PAD_B = 0.7
@@ -332,12 +336,13 @@ def build_price_tags_pdf(tags: list[dict]) -> bytes:
             pdf.add_page()
         col = slot % COLS
         row = slot // COLS
-        _draw_tag(
-            pdf,
-            PAGE_X + col * (TAG_W + GAP),
-            PAGE_Y + row * (TAG_H + GAP),
-            tag,
-        )
+        with pdf.transform(Transform.scaling(PRINT_SCALE)):
+            _draw_tag(
+                pdf,
+                PAGE_X + col * (TAG_W + GAP),
+                PAGE_Y + row * (TAG_H + GAP),
+                tag,
+            )
     return bytes(pdf.output())
 
 
