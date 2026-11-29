@@ -268,6 +268,7 @@
 
 .tag__date {
   flex: 0 0 auto;
+  margin-left: auto;
   font-size: 5pt;
   line-height: 1.1;
   padding-top: 0.2mm;
@@ -285,11 +286,11 @@
 }
 
 .tag--promo .tag__name {
-  max-width: calc(100% - 23mm);
+  max-width: calc(100% - 18mm);
 }
 
 .tag--promo .tag__desc {
-  padding-right: 23mm;
+  padding-right: 17mm;
 }
 
 .tag__desc-text {
@@ -300,15 +301,15 @@
 
 .tag__old {
   position: absolute;
-  top: 5mm;
-  right: 1.2mm;
-  width: 22mm;
+  top: 4.6mm;
+  right: 1.3mm;
+  width: 16mm;
   text-align: right;
   z-index: 2;
 }
 
 .tag__old-label {
-  font-size: 8pt;
+  font-size: 6.5pt;
   line-height: 1.05;
 }
 
@@ -330,19 +331,19 @@
 
 .tag__old-rub {
   font-family: "Fjalla One", "Arial Black", Impact, sans-serif;
-  font-size: 22pt;
+  font-size: 11pt;
 }
 
 .tag__old-kop {
   font-family: "Fjalla One", "Arial Black", Impact, sans-serif;
-  font-size: 10pt;
+  font-size: 5.5pt;
   vertical-align: top;
 }
 
 .tag__old-value i {
   display: block;
   font-style: normal;
-  font-size: 7pt;
+  font-size: 5pt;
   line-height: 1;
   text-align: right;
 }
