@@ -4,7 +4,9 @@
     <div class="tag__date">{{ tag.printed_on }}</div>
   </div>
   <div class="tag__mid">
-    <div class="tag__desc" style="font-size: {{ tag.desc_pt|default:8 }}pt">{{ tag.description }}</div>
+    <div class="tag__desc">
+      <div class="tag__desc-text" style="font-size: {{ tag.desc_pt|default:8 }}pt; -webkit-line-clamp: {{ tag.desc_lines|default:3 }}">{{ tag.description }}</div>
+    </div>
     <div class="tag__old">
       {% if tag.promo %}
         <div class="tag__old-label">Старая цена:</div>

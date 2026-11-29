@@ -172,10 +172,19 @@ def description_point_size(text: str) -> float:
     return 6.4
 
 
+def description_html(text: str) -> tuple[float, int]:
+    """Размер и число целых строк, которые помещаются на странице без обрезки букв."""
+    size = description_point_size(text)
+    line_mm = size * 25.4 / 72.0 * 1.2
+    lines = max(1, int(9.4 / line_mm))
+    return size, lines
+
+
 def tag_context(product: Product, printed_on: str, company: str) -> dict:
     rubles, kopecks = _price_parts(product.price)
     old_rubles, old_kopecks = _price_parts(product.old_price if is_promo_price(product) else None)
     unit = (product.unit or '').strip() or 'шт'
+    desc_pt, desc_lines = description_html(tag_description(product))
     return {
         'name': product.name,
         'description': tag_description(product),
@@ -191,7 +200,8 @@ def tag_context(product: Product, printed_on: str, company: str) -> dict:
         'country': product.country or '',
         'company': company,
         'printed_on': printed_on,
-        'desc_pt': description_point_size(tag_description(product)),
+        'desc_pt': desc_pt,
+        'desc_lines': desc_lines,
     }
 
 
@@ -253,7 +263,8 @@ def _sample_tag(promo: bool) -> dict:
         'country': 'Россия',
         'company': COMPANY_NAME,
         'printed_on': '01.02.2023 г.',
-        'desc_pt': description_point_size('Описание Вашего продукта'),
+        'desc_pt': description_html('Описание Вашего продукта')[0],
+        'desc_lines': description_html('Описание Вашего продукта')[1],
     }
 
 
@@ -315,7 +326,8 @@ def _tag_copies(item: dict, product: Product, printed_on: str, company: str) -> 
         'country': str(item.get('country') if 'country' in item else product.country or '').strip(),
         'company': company,
         'printed_on': printed_on,
-        'desc_pt': description_point_size(description),
+        'desc_pt': description_html(description)[0],
+        'desc_lines': description_html(description)[1],
     }
     return [tag for _ in range(qty)]
 

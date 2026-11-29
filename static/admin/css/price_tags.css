@@ -280,10 +280,16 @@
 .tag__desc {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 8pt;
-  line-height: 1.15;
-  max-height: 10.8mm;
+  height: 9.4mm;
   overflow: hidden;
+}
+
+.tag__desc-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 8pt;
+  line-height: 1.2;
 }
 
 .tag__old {
@@ -334,7 +340,7 @@
 }
 
 .tag__price-row {
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   height: 10mm;
   overflow: hidden;
