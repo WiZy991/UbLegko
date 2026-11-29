@@ -132,6 +132,46 @@ def tag_description(product: Product) -> str:
     return ' '.join(strip_tags(raw).replace('\xa0', ' ').split())
 
 
+# Поле описания на ценнике: ширина без колонки старой цены, высота фиксированная.
+_DESC_WIDTH_MM = 37.6
+_DESC_BOX_MM = 10.8
+
+
+def description_point_size(text: str) -> float:
+    """Крупнее, если текста мало, и мельче, если он должен уместиться в поле."""
+    words = (text or '').split()
+    if not words:
+        return 8.0
+    for size in (10.0, 9.4, 8.8, 8.2, 7.6, 7.0, 6.4):
+        em = size * 25.4 / 72.0
+        per_line = max(6, int(_DESC_WIDTH_MM / (em * 0.50)))
+        lines = 1
+        col = 0
+        for word in words:
+            remaining = word
+            while remaining:
+                room = per_line - col - (1 if col else 0)
+                if room <= 0:
+                    lines += 1
+                    col = 0
+                    continue
+                if len(remaining) <= room:
+                    col += (1 if col else 0) + len(remaining)
+                    break
+                if col:
+                    lines += 1
+                    col = 0
+                    continue
+                col = room
+                remaining = remaining[room:]
+                if remaining:
+                    lines += 1
+                    col = 0
+        if lines * em * 1.15 <= _DESC_BOX_MM + 0.2:
+            return size
+    return 6.4
+
+
 def tag_context(product: Product, printed_on: str, company: str) -> dict:
     rubles, kopecks = _price_parts(product.price)
     old_rubles, old_kopecks = _price_parts(product.old_price if is_promo_price(product) else None)
@@ -151,6 +191,7 @@ def tag_context(product: Product, printed_on: str, company: str) -> dict:
         'country': product.country or '',
         'company': company,
         'printed_on': printed_on,
+        'desc_pt': description_point_size(tag_description(product)),
     }
 
 
@@ -212,6 +253,7 @@ def _sample_tag(promo: bool) -> dict:
         'country': 'Россия',
         'company': COMPANY_NAME,
         'printed_on': '01.02.2023 г.',
+        'desc_pt': description_point_size('Описание Вашего продукта'),
     }
 
 
@@ -273,6 +315,7 @@ def _tag_copies(item: dict, product: Product, printed_on: str, company: str) -> 
         'country': str(item.get('country') if 'country' in item else product.country or '').strip(),
         'company': company,
         'printed_on': printed_on,
+        'desc_pt': description_point_size(description),
     }
     return [tag for _ in range(qty)]
 

@@ -16,14 +16,19 @@ PAD_T = 1.1
 PAD_B = 0.7
 PAGE_X = 9.8
 PAGE_Y = 9.8
-GAP = 0.5
+GAP = 1.0
 COLS = 3
 ROWS = 7
 BARCODE_W = 26.0
 BARCODE_H = 4.0
 BADGE_W = 22.0
 BADGE_H = 9.0
-PRICE_H = 9.5
+# Поля внутри ценника не зависят от того, есть ли акция, код или штрихкод.
+NAME_H = 8.2
+MID_H = 10.8
+PRICE_H = 10.0
+FOOT_H = 7.2
+OLD_COL = 16.2
 
 
 def _pt(points: float) -> float:
@@ -183,6 +188,52 @@ def _draw_barcode(pdf, x, y, bits: str):
         pdf.rect(x + start * module, y, (index - start) * module, BARCODE_H, style='F')
 
 
+def _text_fits(text: str, lines: list[str], max_lines: int) -> bool:
+    source = (text or '').split()
+    if not source:
+        return True
+    used = ' '.join(lines).split()
+    if used == source:
+        return True
+    return len(lines) >= max_lines and ''.join(used) == ''.join(source)
+
+
+def _desc_layout(pdf, text: str, width: float, box_h: float, preferred: float):
+    sizes = []
+    size = float(preferred or 8)
+    while size >= 6.2 - 0.01:
+        sizes.append(round(size, 2))
+        size -= 0.4
+    if not sizes:
+        sizes = [6.2]
+    chosen = sizes[-1]
+    lines: list[str] = []
+    line_h = _pt(chosen) * 1.15
+    for candidate in sizes:
+        pdf.set_font('Roboto', '', candidate)
+        natural = _pt(candidate) * 1.15
+        max_lines = max(1, int((box_h + 0.15) / natural))
+        wrapped = _lines(pdf, text, width, max_lines)
+        if not _text_fits(text, wrapped, max_lines):
+            continue
+        if len(wrapped) * natural > box_h + 0.2:
+            continue
+        chosen = candidate
+        lines = wrapped
+        if len(wrapped) >= 2:
+            line_h = min(box_h / len(wrapped), natural * 1.45)
+        else:
+            line_h = natural
+        break
+    else:
+        pdf.set_font('Roboto', '', chosen)
+        natural = _pt(chosen) * 1.15
+        max_lines = max(1, int((box_h + 0.15) / natural))
+        lines = _lines(pdf, text, width, max_lines)
+        line_h = natural
+    return chosen, lines, line_h
+
+
 def _draw_tag(pdf, ox, oy, tag: dict):
     pdf.set_fill_color(255, 255, 255)
     pdf.rect(ox, oy, TAG_W, TAG_H, style='F')
@@ -197,51 +248,56 @@ def _draw_tag(pdf, ox, oy, tag: dict):
     right = ox + TAG_W - PAD_X
     inner_w = right - left
     bottom = oy + TAG_H - PAD_B
-    bits = _ean13_bits(tag.get('barcode') or '')
-    foot_h = _pt(5.4) * 1.1 + (0.2 + BARCODE_H if bits else 0)
-    price_top = bottom - foot_h - PRICE_H
+    name_top = oy + PAD_T
+    mid_top = name_top + NAME_H
+    price_top = mid_top + MID_H
+    foot_top = price_top + PRICE_H
 
-    pdf.set_font('Roboto', '', 5)
+    pdf.set_font('Roboto', '', 5.5)
     printed_on = tag.get('printed_on') or ''
     date_w = pdf.get_string_width(printed_on) + 0.4
-    _write(pdf, right - date_w, oy + PAD_T + 0.2, date_w, _pt(5) * 1.1, printed_on, align='R')
+    _write(pdf, right - date_w, name_top, date_w, _pt(5.5) * 1.1, printed_on, align='R')
 
-    pdf.set_font('Roboto', 'B', 10)
+    pdf.set_font('Roboto', 'B', 11)
     name_w = max(8.0, inner_w - date_w - 0.8)
-    name_h = _pt(10) * 1.05
-    name_lines = _lines(pdf, tag.get('name') or '', name_w, 2)
-    for index, line in enumerate(name_lines):
-        _write(pdf, left, oy + PAD_T + index * name_h, name_w, name_h, line)
-    cursor = oy + PAD_T + max(len(name_lines), 1) * name_h + 0.3
+    name_h = _pt(11) * 1.05
+    for index, line in enumerate(_lines(pdf, tag.get('name') or '', name_w, 2)):
+        _write(pdf, left, name_top + index * name_h, name_w, name_h, line)
 
+    # Колонка старой цены занята всегда, чтобы описание в неё не заезжало.
     # Fjalla рисует цифры правее измеренной ширины, Roboto — левее.
-    # Сдвигаем, чтобы старая цена и подпись встали на край «00 / руб.».
     old_right = right - 0.8
     meta_right = right + 1.15
-    old_w = 0.0
+    desc_w = max(8.0, inner_w - OLD_COL - 0.6)
     if tag.get('promo'):
-        old_w = _draw_old_price(pdf, old_right, cursor, tag) + 1.0
-    desc_w = max(4.0, inner_w - old_w)
-    pdf.set_font('Roboto', '', 7)
-    desc_h = _pt(7) * 1.15
-    max_desc = min(4, max(0, int((price_top - cursor - 0.4) / desc_h)))
-    for index, line in enumerate(_lines(pdf, tag.get('description') or '', desc_w, max_desc)):
-        _write(pdf, left, cursor + index * desc_h, desc_w, desc_h, line)
+        _draw_old_price(pdf, old_right, mid_top, tag)
+    size, desc_lines, desc_h = _desc_layout(
+        pdf,
+        tag.get('description') or '',
+        desc_w,
+        MID_H,
+        float(tag.get('desc_pt') or 8),
+    )
+    pdf.set_font('Roboto', '', size)
+    for index, line in enumerate(desc_lines):
+        y = mid_top + index * desc_h
+        if y + _pt(size) > price_top + 0.2:
+            break
+        _write(pdf, left, y, desc_w, desc_h, line)
 
     badge_x = ox + 0.2
     price_y = price_top + max(0.0, (PRICE_H - BADGE_H) / 2)
     if tag.get('promo'):
         _draw_badge(pdf, badge_x, price_y)
-    price_left = badge_x + BADGE_W + 0.5 if tag.get('promo') else left
-    _draw_price(pdf, price_left, right, price_y + 0.15, tag)
+    _draw_price(pdf, badge_x + BADGE_W + 0.6, right, price_y + 0.15, tag)
 
     meta_w = 22.0
     meta_x = meta_right - meta_w
-    meta_lines = [('Цена за: ' + (tag.get('unit') or 'шт'), 'B', 6.6)]
+    meta_lines = [('Цена за: ' + (tag.get('unit') or 'шт'), 'B', 7.0)]
     if tag.get('country'):
-        meta_lines.append((tag['country'], '', 5.2))
+        meta_lines.append((tag['country'], '', 5.6))
     if tag.get('company'):
-        meta_lines.append((tag['company'], '', 5.2))
+        meta_lines.append((tag['company'], '', 5.6))
     meta_heights = [
         _pt(size) * (1.05 if style == 'B' else 1.12)
         for _text, style, size in meta_lines
@@ -252,13 +308,12 @@ def _draw_tag(pdf, ox, oy, tag: dict):
         _write(pdf, meta_x, meta_y, meta_w, height, text, align='R')
         meta_y += height
 
-    sku_h = _pt(5.4) * 1.1
-    sku_y = bottom - foot_h
-    pdf.set_font('Roboto', '', 5.4)
-    sku = 'Код: ' + (tag.get('sku') or '')
-    _write(pdf, left, sku_y, max(4.0, meta_x - left - 0.6), sku_h, sku)
+    sku_h = _pt(6) * 1.1
+    pdf.set_font('Roboto', '', 6)
+    _write(pdf, left, foot_top, max(4.0, meta_x - left - 0.6), sku_h, 'Код: ' + (tag.get('sku') or ''))
+    bits = _ean13_bits(tag.get('barcode') or '')
     if bits:
-        _draw_barcode(pdf, left, sku_y + sku_h + 0.15, bits)
+        _draw_barcode(pdf, left, foot_top + sku_h + 0.25, bits)
 
 
 def build_price_tags_pdf(tags: list[dict]) -> bytes:

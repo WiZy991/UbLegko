@@ -234,7 +234,7 @@
   border: 0.2mm dotted #222;
   padding: 1.1mm 1.3mm 0.7mm;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: 8.2mm 10.8mm 10mm 7.2mm;
   overflow: hidden;
   font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
   -webkit-print-color-adjust: exact;
@@ -256,10 +256,10 @@
 
 .tag__name {
   flex: 1 1 auto;
-  font-size: 10pt;
+  font-size: 11pt;
   font-weight: 700;
   line-height: 1.05;
-  max-height: 2.15em;
+  max-height: 8.2mm;
   overflow: hidden;
 }
 
@@ -272,24 +272,25 @@
 
 .tag__mid {
   align-items: flex-start;
-  gap: 1mm;
-  margin-top: 0.3mm;
+  gap: 0.6mm;
+  height: 10.8mm;
+  overflow: hidden;
 }
 
 .tag__desc {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 7pt;
+  font-size: 8pt;
   line-height: 1.15;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  max-height: 10.8mm;
   overflow: hidden;
 }
 
 .tag__old {
-  flex: 0 0 13.5mm;
+  flex: 0 0 16.2mm;
+  height: 10.8mm;
   text-align: right;
+  overflow: hidden;
 }
 
 .tag__old-label {
@@ -333,18 +334,20 @@
 }
 
 .tag__price-row {
-  align-items: flex-end;
-  justify-content: flex-end;
-}
-
-.tag--promo .tag__price-row {
   align-items: center;
   justify-content: space-between;
+  height: 10mm;
+  overflow: hidden;
+}
+
+.tag__badge-slot {
+  flex: 0 0 22mm;
+  width: 22mm;
+  height: 9mm;
 }
 
 .tag__badge {
   position: relative;
-  flex: 0 0 22mm;
   width: 22mm;
   height: 9mm;
   margin-left: -1.3mm;
@@ -417,16 +420,24 @@ html[data-bs-theme="light"] .app-main .tag__badge span,
   align-items: flex-end;
   justify-content: space-between;
   gap: 1mm;
+  height: 7.2mm;
+  overflow: hidden;
 }
 
 .tag__code {
   min-width: 0;
   flex: 1 1 auto;
+  align-self: stretch;
 }
 
 .tag__sku {
-  font-size: 5.4pt;
+  font-size: 6pt;
   line-height: 1.1;
+}
+
+.tag__barcode-slot {
+  height: 4mm;
+  margin-top: 0.25mm;
 }
 
 .tag__barcode {
@@ -438,12 +449,12 @@ html[data-bs-theme="light"] .app-main .tag__badge span,
 .tag__meta {
   flex: 0 0 22mm;
   text-align: right;
-  font-size: 5.2pt;
+  font-size: 5.6pt;
   line-height: 1.12;
 }
 
 .tag__unit {
-  font-size: 6.6pt;
+  font-size: 7pt;
   font-weight: 700;
   line-height: 1.05;
 }
@@ -489,7 +500,7 @@ html[data-bs-theme="light"] .app-main .tag__badge span,
   background: #fff;
   display: grid;
   grid-template-columns: repeat(3, 58mm);
-  gap: 0.5mm;
+  gap: 1mm;
   align-content: start;
   justify-content: start;
   padding: 9.8mm 10mm 8mm 9.8mm;
@@ -515,7 +526,7 @@ html[data-bs-theme="light"] .app-main .tag__badge span,
     min-height: 0;
     margin: 0;
     padding: 9.8mm 10mm 8mm 9.8mm;
-    gap: 0.5mm;
+    gap: 1mm;
   }
 
   .tag {

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <title>{{ title }}</title>
-  <link rel="stylesheet" href="{% static 'admin/css/price_tags.css' %}?v=20261128tags10">
+  <link rel="stylesheet" href="{% static 'admin/css/price_tags.css' %}?v=20261129tags11">
 </head>
 <body class="pricetags-print">
   <div class="pricetags-print__bar">
@@ -26,7 +26,7 @@
         <button type="submit">Скачать в PDF</button>
       </form>
     {% endif %}
-    <span>{{ tags|length }} шт., {{ tag_width_cm }} × {{ tag_height_cm }} см</span>
+    <span>{{ tags|length }} шт., {{ tag_width_cm }} × {{ tag_height_cm }} см. В печати — масштаб 100%, реальный размер, без подгонки под лист.</span>
   </div>
   {% if tags %}
     <div class="pricetags-print__sheet">
