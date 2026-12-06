@@ -139,7 +139,7 @@ class SiteSettings(models.Model):
         ),
     )
     new_year_enabled = models.BooleanField(
-        'Новогоднее оформление',
+        'Оформление сайта',
         default=True,
         help_text='Картинки в шапке сайта и снег',
     )

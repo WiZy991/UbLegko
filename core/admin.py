@@ -18,7 +18,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('Бренд', {'fields': ('brand_name', 'slogan', 'tagline', 'company_name')}),
         ('Контакты', {'fields': ('phone', 'email', 'order_email', 'city', 'address', 'full_address')}),
         ('Прочее', {'fields': ('working_hours', 'inn', 'ogrn', 'max_channel_url', 'stain_help_auto_modal')}),
-        ('Новогоднее оформление', {'fields': ('new_year_enabled',)}),
+        ('Оформление сайта', {'fields': ('new_year_enabled',)}),
         (
             'Защита от роботов (DDoS)',
             {

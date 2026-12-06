@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             field=models.BooleanField(
                 default=True,
                 help_text='Картинки в шапке сайта и снег',
-                verbose_name='Новогоднее оформление',
+                verbose_name='Оформление сайта',
             ),
         ),
     ]
