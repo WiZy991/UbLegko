@@ -35,7 +35,7 @@
   {% if site_settings.ticker_line and site_settings.ticker_google_font_href %}
     <link rel="stylesheet" href="{{ site_settings.ticker_google_font_href }}">
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261206ny6">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261206ny7">
   <link rel="stylesheet" href="{% static 'css/pill_nav_topbar.css' %}?v=14">
   {% block extra_css %}{% endblock %}
   {% block json_ld %}
@@ -162,12 +162,12 @@
   <noscript><div><img src="https://mc.yandex.ru/watch/111673379" style="position:absolute; left:-9999px;" alt=""></div></noscript>
   {% if site_settings.new_year_enabled %}
   <div class="ny-snow" aria-hidden="true">
-    <span>❄</span><span>✻</span><span>❄</span><span>❅</span><span>✻</span>
-    <span>❄</span><span>❅</span><span>❄</span><span>✻</span><span>❄</span>
-    <span>❅</span><span>❄</span><span>✻</span><span>❄</span><span>❅</span>
-    <span>❄</span><span>✻</span><span>❄</span><span>❅</span><span>❄</span>
-    <span>✻</span><span>❄</span><span>❅</span><span>❄</span><span>✻</span>
-    <span>❄</span><span>❅</span><span>❄</span><span>✻</span><span>❄</span>
+    <span>❄</span><span>❅</span><span>❄</span><span>❅</span><span>❄</span>
+    <span>❄</span><span>❅</span><span>❄</span><span>❅</span><span>❄</span>
+    <span>❅</span><span>❄</span><span>❅</span><span>❄</span><span>❅</span>
+    <span>❄</span><span>❅</span><span>❄</span><span>❅</span><span>❄</span>
+    <span>❅</span><span>❄</span><span>❅</span><span>❄</span><span>❅</span>
+    <span>❄</span><span>❅</span><span>❄</span><span>❅</span><span>❄</span>
   </div>
   {% endif %}
   <a href="{% url 'catalog:home' %}" class="brand-banner">

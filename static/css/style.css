@@ -5250,9 +5250,9 @@ select.form-input {
   will-change: transform;
 }
 
-.ny-snow span:nth-child(odd) { font-size: 1.2rem; }
-.ny-snow span:nth-child(even) { font-size: 0.85rem; }
-.ny-snow span:nth-child(3n) { font-size: 1.65rem; }
+.ny-snow span:nth-child(odd) { font-size: 1.7rem; }
+.ny-snow span:nth-child(even) { font-size: 1.35rem; }
+.ny-snow span:nth-child(3n) { font-size: 2.15rem; }
 .ny-snow span:nth-child(1)  { left: 2%;  --drift: 28px;  --spin: 200deg; animation-duration: 11s; animation-delay: -1s; }
 .ny-snow span:nth-child(2)  { left: 7%;  --drift: -22px; --spin: -160deg; animation-duration: 14s; animation-delay: -6s; }
 .ny-snow span:nth-child(3)  { left: 12%; --drift: 18px;  --spin: 240deg; animation-duration: 9s;  animation-delay: -3s; }
