@@ -149,7 +149,7 @@ select {
 }
 
 /* Левое поле — зигзаг от самого края до заголовка */
-.brand-stars--left .brand-stars__item:nth-child(1)  { left: 14px; top: 8%;  }
+.brand-stars--left .brand-stars__item:nth-child(1)  { left: 14px; top: 42%; }
 .brand-stars--left .brand-stars__item:nth-child(2)  { left: 19%; top: 42%; }
 .brand-stars--left .brand-stars__item:nth-child(3)  { left: 36%; top: 12%; }
 .brand-stars--left .brand-stars__item:nth-child(4)  { left: 50%; top: 58%; }
@@ -158,12 +158,12 @@ select {
 .brand-stars--left .brand-stars__item:nth-child(7)  { left: 8%;  top: 56%; }
 .brand-stars--left .brand-stars__item:nth-child(8)  { left: 27%; top: 28%; }
 .brand-stars--left .brand-stars__item:nth-child(9)  { left: 44%; top: 78%; }
-.brand-stars--left .brand-stars__item:nth-child(10) { left: 61%; top: 6%;  }
+.brand-stars--left .brand-stars__item:nth-child(10) { left: 61%; top: 34%; }
 .brand-stars--left .brand-stars__item:nth-child(11) { left: 75%; top: 70%; }
 .brand-stars--left .brand-stars__item:nth-child(12) { left: 90%; top: 32%; }
 
 /* Правое поле — зеркально, до самого края */
-.brand-stars--right .brand-stars__item:nth-child(1)  { right: 14px; top: 8%;  }
+.brand-stars--right .brand-stars__item:nth-child(1)  { right: 14px; top: 42%; }
 .brand-stars--right .brand-stars__item:nth-child(2)  { right: 19%; top: 42%; }
 .brand-stars--right .brand-stars__item:nth-child(3)  { right: 36%; top: 12%; }
 .brand-stars--right .brand-stars__item:nth-child(4)  { right: 50%; top: 58%; }
@@ -172,7 +172,7 @@ select {
 .brand-stars--right .brand-stars__item:nth-child(7)  { right: 8%;  top: 56%; }
 .brand-stars--right .brand-stars__item:nth-child(8)  { right: 27%; top: 28%; }
 .brand-stars--right .brand-stars__item:nth-child(9)  { right: 44%; top: 78%; }
-.brand-stars--right .brand-stars__item:nth-child(10) { right: 61%; top: 6%;  }
+.brand-stars--right .brand-stars__item:nth-child(10) { right: 61%; top: 34%; }
 .brand-stars--right .brand-stars__item:nth-child(11) { right: 75%; top: 70%; }
 .brand-stars--right .brand-stars__item:nth-child(12) { right: 90%; top: 32%; }
 
@@ -5197,5 +5197,93 @@ select.form-input {
   .stain-help-form .form-input,
   .stain-help-form textarea.form-input {
     font-size: 16px; /* без автозума iOS */
+  }
+}
+
+.ny-on .brand-banner__content {
+  z-index: 4;
+}
+
+.brand-banner__ny {
+  position: absolute;
+  bottom: 0;
+  z-index: 3;
+  height: 100%;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  object-position: left bottom;
+  pointer-events: none;
+}
+
+.brand-banner__ny--left {
+  left: 0;
+}
+
+.brand-banner__ny--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.ny-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ny-snow span {
+  position: absolute;
+  top: -2.4rem;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 70, 100, 0.35);
+  animation: ny-fall linear infinite;
+  will-change: transform;
+}
+
+.ny-snow span:nth-child(odd) { font-size: 1.15rem; opacity: 0.95; }
+.ny-snow span:nth-child(even) { font-size: 0.72rem; opacity: 0.75; }
+.ny-snow span:nth-child(3n) { font-size: 1.55rem; opacity: 0.9; }
+.ny-snow span:nth-child(1)  { left: 2%;  --drift: 28px;  --spin: 200deg; animation-duration: 11s; animation-delay: -1s; }
+.ny-snow span:nth-child(2)  { left: 7%;  --drift: -22px; --spin: -160deg; animation-duration: 14s; animation-delay: -6s; }
+.ny-snow span:nth-child(3)  { left: 12%; --drift: 18px;  --spin: 240deg; animation-duration: 9s;  animation-delay: -3s; }
+.ny-snow span:nth-child(4)  { left: 17%; --drift: -30px; --spin: -90deg; animation-duration: 16s; animation-delay: -8s; }
+.ny-snow span:nth-child(5)  { left: 22%; --drift: 24px;  --spin: 180deg; animation-duration: 12s; animation-delay: -2s; }
+.ny-snow span:nth-child(6)  { left: 28%; --drift: -16px; --spin: -220deg; animation-duration: 10s; animation-delay: -7s; }
+.ny-snow span:nth-child(7)  { left: 33%; --drift: 32px;  --spin: 120deg; animation-duration: 15s; animation-delay: -4s; }
+.ny-snow span:nth-child(8)  { left: 38%; --drift: -26px; --spin: -140deg; animation-duration: 13s; animation-delay: -9s; }
+.ny-snow span:nth-child(9)  { left: 44%; --drift: 14px;  --spin: 260deg; animation-duration: 9.5s; animation-delay: -1.5s; }
+.ny-snow span:nth-child(10) { left: 49%; --drift: -20px; --spin: -180deg; animation-duration: 17s; animation-delay: -11s; }
+.ny-snow span:nth-child(11) { left: 54%; --drift: 26px;  --spin: 150deg; animation-duration: 11.5s; animation-delay: -5s; }
+.ny-snow span:nth-child(12) { left: 59%; --drift: -28px; --spin: -200deg; animation-duration: 13.5s; animation-delay: -2.5s; }
+.ny-snow span:nth-child(13) { left: 64%; --drift: 20px;  --spin: 210deg; animation-duration: 10.5s; animation-delay: -8.5s; }
+.ny-snow span:nth-child(14) { left: 69%; --drift: -14px; --spin: -110deg; animation-duration: 14.5s; animation-delay: -6.5s; }
+.ny-snow span:nth-child(15) { left: 74%; --drift: 30px;  --spin: 170deg; animation-duration: 12.5s; animation-delay: -3.5s; }
+.ny-snow span:nth-child(16) { left: 79%; --drift: -24px; --spin: -250deg; animation-duration: 9.2s; animation-delay: -10s; }
+.ny-snow span:nth-child(17) { left: 84%; --drift: 16px;  --spin: 190deg; animation-duration: 15.5s; animation-delay: -4.5s; }
+.ny-snow span:nth-child(18) { left: 89%; --drift: -32px; --spin: -130deg; animation-duration: 11s; animation-delay: -7.2s; }
+.ny-snow span:nth-child(19) { left: 94%; --drift: 22px;  --spin: 230deg; animation-duration: 13s; animation-delay: -1.8s; }
+.ny-snow span:nth-child(20) { left: 97%; --drift: -18px; --spin: -170deg; animation-duration: 16.5s; animation-delay: -9.5s; }
+.ny-snow span:nth-child(21) { left: 5%;  --drift: 12px;  --spin: 140deg; animation-duration: 18s; animation-delay: -12s; }
+.ny-snow span:nth-child(22) { left: 15%; --drift: -12px; --spin: -80deg; animation-duration: 8.5s; animation-delay: -5.5s; }
+.ny-snow span:nth-child(23) { left: 26%; --drift: 36px;  --spin: 280deg; animation-duration: 12s; animation-delay: -13s; }
+.ny-snow span:nth-child(24) { left: 36%; --drift: -10px; --spin: -190deg; animation-duration: 10s; animation-delay: -2.2s; }
+.ny-snow span:nth-child(25) { left: 46%; --drift: 18px;  --spin: 100deg; animation-duration: 14s; animation-delay: -8.2s; }
+.ny-snow span:nth-child(26) { left: 56%; --drift: -34px; --spin: -210deg; animation-duration: 9.8s; animation-delay: -6.8s; }
+.ny-snow span:nth-child(27) { left: 66%; --drift: 10px;  --spin: 160deg; animation-duration: 16s; animation-delay: -3.2s; }
+.ny-snow span:nth-child(28) { left: 76%; --drift: -22px; --spin: -150deg; animation-duration: 11.8s; animation-delay: -10.5s; }
+.ny-snow span:nth-child(29) { left: 86%; --drift: 28px;  --spin: 220deg; animation-duration: 13.2s; animation-delay: -4.8s; }
+.ny-snow span:nth-child(30) { left: 92%; --drift: -16px; --spin: -100deg; animation-duration: 8.8s; animation-delay: -7.8s; }
+
+@keyframes ny-fall {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift), 108vh, 0) rotate(var(--spin)); }
+}
+
+@media (max-width: 900px) {
+  .brand-banner__ny--right {
+    display: none;
   }
 }

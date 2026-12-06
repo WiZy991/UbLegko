@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.shortcuts import redirect
 
 from .models import City, SiteSettings
 
@@ -17,6 +18,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('Бренд', {'fields': ('brand_name', 'slogan', 'tagline', 'company_name')}),
         ('Контакты', {'fields': ('phone', 'email', 'order_email', 'city', 'address', 'full_address')}),
         ('Прочее', {'fields': ('working_hours', 'inn', 'ogrn', 'max_channel_url', 'stain_help_auto_modal')}),
+        ('Новогоднее оформление', {'fields': ('new_year_enabled',)}),
         (
             'Защита от роботов (DDoS)',
             {
@@ -57,3 +59,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    def changelist_view(self, request, extra_context=None):
+        settings_obj = SiteSettings.load()
+        return redirect('admin:core_sitesettings_change', settings_obj.pk)

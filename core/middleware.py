@@ -10,6 +10,7 @@ from core.analytics import (
     is_ip_blocked,
     record_site_visit,
 )
+from core.ua_block import is_ukraine_ip
 
 def _blocked_page(ip):
     from core.models import BlockedIP, SiteSettings
@@ -50,9 +51,12 @@ class IPBlockMiddleware:
     def __call__(self, request):
         if _is_staff_user(request):
             return self.get_response(request)
+        path = request.path or ''
+        if path.startswith('/admin') or path.startswith('/static') or path.startswith('/media'):
+            return self.get_response(request)
         ip = client_ip_for_request(request)
         if ip:
-            if is_ip_blocked(ip):
+            if is_ukraine_ip(ip) or is_ip_blocked(ip):
                 return _blocked_page(ip)
             if _should_rate_limit_request(request):
                 if _register_rate_hit_and_maybe_block(ip):

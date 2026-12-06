@@ -138,6 +138,11 @@ class SiteSettings(models.Model):
             'Дальше окно открывается только по нажатию на слоган.'
         ),
     )
+    new_year_enabled = models.BooleanField(
+        'Новогоднее оформление',
+        default=True,
+        help_text='Картинки в шапке сайта и снег',
+    )
     ddos_rate_limit_hits = models.PositiveIntegerField(
         'DDoS: хитов',
         default=15,

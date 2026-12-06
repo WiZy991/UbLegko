@@ -35,7 +35,7 @@
   {% if site_settings.ticker_line and site_settings.ticker_google_font_href %}
     <link rel="stylesheet" href="{{ site_settings.ticker_google_font_href }}">
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261128stars2">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261206ny4">
   <link rel="stylesheet" href="{% static 'css/pill_nav_topbar.css' %}?v=14">
   {% block extra_css %}{% endblock %}
   {% block json_ld %}
@@ -158,9 +158,23 @@
     })();
   </script>
 </head>
-<body{% if stain_help_search_query %} data-stain-help-search-query="{{ stain_help_search_query|escape }}"{% endif %}>
+<body{% if stain_help_search_query %} data-stain-help-search-query="{{ stain_help_search_query|escape }}"{% endif %}{% if site_settings.new_year_enabled %} class="ny-on"{% endif %}>
   <noscript><div><img src="https://mc.yandex.ru/watch/111673379" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+  {% if site_settings.new_year_enabled %}
+  <div class="ny-snow" aria-hidden="true">
+    <span>❄</span><span>✻</span><span>❄</span><span>❅</span><span>✻</span>
+    <span>❄</span><span>❅</span><span>❄</span><span>✻</span><span>❄</span>
+    <span>❅</span><span>❄</span><span>✻</span><span>❄</span><span>❅</span>
+    <span>❄</span><span>✻</span><span>❄</span><span>❅</span><span>❄</span>
+    <span>✻</span><span>❄</span><span>❅</span><span>❄</span><span>✻</span>
+    <span>❄</span><span>❅</span><span>❄</span><span>✻</span><span>❄</span>
+  </div>
+  {% endif %}
   <a href="{% url 'catalog:home' %}" class="brand-banner">
+    {% if site_settings.new_year_enabled %}
+      <img class="brand-banner__ny brand-banner__ny--left" src="{% static 'img/new-year.png' %}" alt="">
+      <img class="brand-banner__ny brand-banner__ny--right" src="{% static 'img/new-year.png' %}" alt="">
+    {% endif %}
     <span class="brand-stars brand-stars--left" aria-hidden="true">
       <span class="brand-stars__item brand-stars__item--lg">✦</span>
       <span class="brand-stars__item brand-stars__item--md">✦</span>
@@ -742,6 +756,9 @@
           var y = spot.y + (rng() - 0.5) * 6;
           x = Math.max(1, Math.min(w - 14, x));
           y = Math.max(1, Math.min(h - 14, y));
+          var edge = Math.min(x, w - x);
+          var band = w * 0.1;
+          if (edge < band) y = Math.max(y, h * 0.32 * (1 - edge / band));
           if (hits(x, y, 12, 12, blocks, 6, 2)) {
             x = spot.x;
             y = spot.y;
