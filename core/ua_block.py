@@ -1,4 +1,4 @@
-"""Проверка, что IP принадлежит Украине, по локальным спискам диапазонов."""
+"""Блокировка всей страны Украина: любой город, IPv4 и IPv6."""
 
 from __future__ import annotations
 
@@ -35,6 +35,10 @@ def _v6():
     return _load('ua6.zone')
 
 
+_UA_CODES = {'UA'}
+_UA_NAMES = {'украина', 'ukraine'}
+
+
 def is_ukraine_ip(ip: str | None) -> bool:
     if not ip:
         return False
@@ -45,4 +49,12 @@ def is_ukraine_ip(ip: str | None) -> bool:
     if not addr.is_global:
         return False
     nets = _v6() if addr.version == 6 else _v4()
-    return any(addr in net for net in nets)
+    if any(addr in net for net in nets):
+        return True
+    # Если адреса нет в списке, смотрим страну целиком, не город.
+    from core.geoip import lookup_ip_geo
+
+    geo = lookup_ip_geo(ip)
+    code = (geo.get('country_code') or '').upper()
+    country = (geo.get('geo_country') or '').strip().casefold()
+    return code in _UA_CODES or country in _UA_NAMES
