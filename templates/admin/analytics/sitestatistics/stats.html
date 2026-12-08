@@ -382,11 +382,11 @@
   <div class="product-stats__cards">
     <div class="product-stats__card">
       <div class="product-stats__card-label">Заходов на сайт</div>
-      <div class="product-stats__card-value">{{ total_site_visits }}</div>
+      <div class="product-stats__card-value" id="site-stat-visits">{{ total_site_visits }}</div>
     </div>
     <div class="product-stats__card">
       <div class="product-stats__card-label">Просмотров карточек</div>
-      <div class="product-stats__card-value">{{ total_product_views }}</div>
+      <div class="product-stats__card-value" id="site-stat-views">{{ total_product_views }}</div>
     </div>
     <div class="product-stats__card">
       <div class="product-stats__card-label">Сейчас на сайте</div>
@@ -394,16 +394,16 @@
     </div>
     <div class="product-stats__card">
       <div class="product-stats__card-label">Среднее время на сайте</div>
-      <div class="product-stats__card-value">{{ avg_time_label }}</div>
+      <div class="product-stats__card-value" id="site-stat-avg">{{ avg_time_label }}</div>
     </div>
     <div class="product-stats__card">
       <div class="product-stats__card-label">Отказы</div>
-      <div class="product-stats__card-value">{{ bounces }}</div>
+      <div class="product-stats__card-value" id="site-stat-bounces">{{ bounces }}</div>
       <div class="product-stats__card-hint">меньше 10 секунд</div>
     </div>
     <div class="product-stats__card">
       <div class="product-stats__card-label">Посетители</div>
-      <div class="product-stats__card-value">{{ engaged_visitors }}</div>
+      <div class="product-stats__card-value" id="site-stat-visitors">{{ engaged_visitors }}</div>
       <div class="product-stats__card-hint">больше 10 секунд</div>
     </div>
   </div>
@@ -626,14 +626,31 @@
     var url = node.getAttribute('data-online-url');
     if (!url) return;
 
+    var fields = {
+      'site-online-now': 'online_now',
+      'site-stat-visits': 'total_site_visits',
+      'site-stat-views': 'total_product_views',
+      'site-stat-avg': 'avg_time_label',
+      'site-stat-bounces': 'bounces',
+      'site-stat-visitors': 'engaged_visitors'
+    };
+
     function tick() {
       if (document.hidden) return;
-      fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}, credentials: 'same-origin'})
+      var target = url;
+      var search = window.location.search || '';
+      if (search) target += (url.indexOf('?') === -1 ? '?' : '&') + search.replace(/^\?/, '');
+      fetch(target, {headers: {'X-Requested-With': 'XMLHttpRequest'}, credentials: 'same-origin'})
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (data) {
-          if (!data || !data.ok || data.online_now == null) return;
-          var next = String(data.online_now);
-          if (node.textContent !== next) node.textContent = next;
+          if (!data || !data.ok) return;
+          Object.keys(fields).forEach(function (id) {
+            var el = document.getElementById(id);
+            var value = data[fields[id]];
+            if (!el || value == null) return;
+            var next = String(value);
+            if (el.textContent !== next) el.textContent = next;
+          });
         })
         .catch(function () {});
     }

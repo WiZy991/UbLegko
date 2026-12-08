@@ -59,6 +59,27 @@ def visit_engagement(site_qs) -> dict:
     }
 
 
+def live_stat_cards(request) -> dict:
+    """Цифры карточек за выбранный период. Тот же период, что на странице статистики."""
+    resolved, _redirect = resolve_stats_period(request, default='today')
+    date_from, date_to, _period, _today = resolved
+    tz = timezone.get_current_timezone()
+    start = timezone.make_aware(datetime.combine(date_from, time.min), tz)
+    end = timezone.make_aware(datetime.combine(date_to, time.max), tz)
+    site_qs = SiteVisit.objects.filter(visited_at__gte=start, visited_at__lte=end)
+    product_qs = ProductPageView.objects.filter(viewed_at__gte=start, viewed_at__lte=end)
+    engagement = visit_engagement(site_qs)
+    return {
+        'ok': True,
+        'online_now': count_online_now(),
+        'total_site_visits': site_qs.count(),
+        'total_product_views': product_qs.count(),
+        'avg_time_label': engagement['avg_time_label'],
+        'bounces': engagement['bounces'],
+        'engaged_visitors': engagement['visitors'],
+    }
+
+
 def count_online_now() -> int:
     """Открытые витрины. Телефон и компьютер считаются отдельно и пропадают через 3 секунды."""
     online_since = timezone.now() - ONLINE_WINDOW

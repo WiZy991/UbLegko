@@ -4,7 +4,7 @@ from django.test import RequestFactory, TestCase
 from django.utils import timezone
 from datetime import timedelta
 
-from analytics.stats import count_online_now, format_stay, visit_engagement
+from analytics.stats import count_online_now, format_stay, live_stat_cards, visit_engagement
 from core.analytics import record_site_visit, touch_site_presence
 from core.models import SitePresence, SiteVisit
 
@@ -73,3 +73,17 @@ class VisitEngagementTests(TestCase):
         touch_site_presence(request)
         visit = SiteVisit.objects.get()
         self.assertLess((timezone.now() - visit.last_hit_at).total_seconds(), 2)
+
+    def test_live_cards_follow_the_open_period(self):
+        now = timezone.now()
+        visit = SiteVisit.objects.create(visitor_key='s:live')
+        SiteVisit.objects.filter(pk=visit.pk).update(
+            visited_at=now - timedelta(seconds=20),
+            last_hit_at=now,
+        )
+        request = RequestFactory().get('/admin/analytics/sitestatistics/', {'period': 'today'})
+        cards = live_stat_cards(request)
+        self.assertEqual(cards['total_site_visits'], 1)
+        self.assertEqual(cards['engaged_visitors'], 1)
+        self.assertEqual(cards['bounces'], 0)
+        self.assertTrue(cards['avg_time_label'])

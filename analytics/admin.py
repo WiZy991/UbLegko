@@ -17,7 +17,7 @@ from core.analytics import (
 )
 
 from .models import IPBlacklist, SearchStatistics, SiteStatistics
-from .stats import build_site_stats_context, count_online_now
+from .stats import build_site_stats_context, live_stat_cards
 
 
 @admin.register(SiteStatistics)
@@ -51,7 +51,7 @@ class SiteStatisticsAdmin(admin.ModelAdmin):
             return JsonResponse({'ok': False}, status=405)
         if not request.user.is_staff:
             return JsonResponse({'ok': False}, status=403)
-        return JsonResponse({'ok': True, 'online_now': count_online_now()})
+        return JsonResponse(live_stat_cards(request))
 
     def changelist_view(self, request, extra_context=None):
         if request.method == 'POST':
