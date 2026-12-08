@@ -383,8 +383,31 @@ def touch_site_presence(request) -> None:
             except IntegrityError:
                 SitePresence.objects.filter(presence_key=key).update(last_seen_at=now)
         SitePresence.objects.filter(last_seen_at__lt=now - timedelta(minutes=2)).delete()
+        _touch_open_visit_clock(request, now)
     except Exception:
         logger.exception('Не удалось обновить присутствие на сайте')
+
+
+def _touch_open_visit_clock(request, now) -> None:
+    """Пока вкладка открыта, двигает конец захода. Так видно, сколько человек был на сайте."""
+    from core.models import SiteVisit
+
+    key = visitor_key_for_request(request)
+    visit = (
+        SiteVisit.objects.filter(visitor_key=key)
+        .order_by('-visited_at')
+        .values('id', 'last_hit_at', 'visited_at')
+        .first()
+    )
+    if visit is None:
+        return
+    last = visit['last_hit_at'] or visit['visited_at']
+    if last is None:
+        return
+    gap = (now - last).total_seconds()
+    if gap <= 0 or gap > 15:
+        return
+    SiteVisit.objects.filter(pk=visit['id']).update(last_hit_at=now)
 
 
 def record_site_visit(request) -> None:
@@ -438,7 +461,9 @@ def record_site_visit(request) -> None:
                 ip_address=ip,
                 device=device,
                 hit_count=1,
-                **geo,
+                geo_country=geo.get('geo_country', ''),
+                geo_region=geo.get('geo_region', ''),
+                geo_city=geo.get('geo_city', ''),
             )
             _touch_authenticated_user_visit(request, now)
     except Exception:

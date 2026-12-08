@@ -23,6 +23,42 @@ logger = logging.getLogger(__name__)
 ONLINE_WINDOW = timedelta(seconds=3)
 
 
+def format_stay(seconds: float) -> str:
+    """До минуты — секунды, дальше — минуты."""
+    whole = max(0, int(round(seconds)))
+    if whole < 60:
+        return f'{whole} сек'
+    minutes = whole / 60
+    if abs(minutes - round(minutes)) < 0.05:
+        return f'{int(round(minutes))} мин'
+    return f'{minutes:.1f}'.replace('.', ',') + ' мин'
+
+
+def visit_engagement(site_qs) -> dict:
+    """Отказ — заход короче 10 секунд. Посетитель — 10 секунд и дольше."""
+    total_seconds = 0.0
+    count = 0
+    bounces = 0
+    visitors = 0
+    for started, ended in site_qs.values_list('visited_at', 'last_hit_at').iterator():
+        if started is None:
+            continue
+        end = ended or started
+        seconds = max(0.0, (end - started).total_seconds())
+        count += 1
+        total_seconds += seconds
+        if seconds < 10:
+            bounces += 1
+        else:
+            visitors += 1
+    average = (total_seconds / count) if count else 0
+    return {
+        'avg_time_label': format_stay(average),
+        'bounces': bounces,
+        'visitors': visitors,
+    }
+
+
 def count_online_now() -> int:
     """Открытые витрины. Телефон и компьютер считаются отдельно и пропадают через 3 секунды."""
     online_since = timezone.now() - ONLINE_WINDOW
@@ -349,6 +385,7 @@ def build_site_stats_context(request, *, default_period='today'):
     chart = build_chart_data(date_from, date_to, site_qs, product_qs, tz)
     visit_rows = _fetch_visit_rows(site_qs)
     total_site_visits = site_qs.count()
+    engagement = visit_engagement(site_qs)
     online_now = count_online_now()
     device_summary = _device_summary(site_qs)
     chart_granularity = chart['granularity']
@@ -361,6 +398,9 @@ def build_site_stats_context(request, *, default_period='today'):
         'period_choices': stats_period_choices(today),
         'stats_timezone_label': 'Владивосток (UTC+10)',
         'total_site_visits': total_site_visits,
+        'avg_time_label': engagement['avg_time_label'],
+        'bounces': engagement['bounces'],
+        'engaged_visitors': engagement['visitors'],
         'online_now': online_now,
         'total_product_views': product_qs.count(),
         'rows': rows,

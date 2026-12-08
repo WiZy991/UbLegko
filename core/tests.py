@@ -4,9 +4,9 @@ from django.test import RequestFactory, TestCase
 from django.utils import timezone
 from datetime import timedelta
 
-from analytics.stats import count_online_now
-from core.analytics import touch_site_presence
-from core.models import SitePresence
+from analytics.stats import count_online_now, format_stay, visit_engagement
+from core.analytics import record_site_visit, touch_site_presence
+from core.models import SitePresence, SiteVisit
 
 
 def _browser_request(user):
@@ -40,3 +40,36 @@ class OnlinePresenceTests(TestCase):
             last_seen_at=timezone.now() - timedelta(seconds=10),
         )
         self.assertEqual(count_online_now(), 0)
+
+
+class VisitEngagementTests(TestCase):
+    def test_format_stay_switches_to_minutes_after_a_minute(self):
+        self.assertEqual(format_stay(42), '42 сек')
+        self.assertEqual(format_stay(60), '1 мин')
+        self.assertEqual(format_stay(90), '1,5 мин')
+
+    def test_short_stay_is_bounce_and_long_stay_is_visitor(self):
+        now = timezone.now()
+        short = SiteVisit.objects.create(visitor_key='s:short')
+        long = SiteVisit.objects.create(visitor_key='s:long')
+        SiteVisit.objects.filter(pk=short.pk).update(
+            visited_at=now - timedelta(seconds=4),
+            last_hit_at=now - timedelta(seconds=1),
+        )
+        SiteVisit.objects.filter(pk=long.pk).update(
+            visited_at=now - timedelta(seconds=40),
+            last_hit_at=now,
+        )
+        stats = visit_engagement(SiteVisit.objects.all())
+        self.assertEqual(stats['bounces'], 1)
+        self.assertEqual(stats['visitors'], 1)
+        self.assertEqual(stats['avg_time_label'], '22 сек')
+
+    def test_open_tab_extends_the_visit(self):
+        user = get_user_model().objects.create_user('reader', password='secret')
+        request = _browser_request(user)
+        record_site_visit(request)
+        SiteVisit.objects.update(last_hit_at=timezone.now() - timedelta(seconds=5))
+        touch_site_presence(request)
+        visit = SiteVisit.objects.get()
+        self.assertLess((timezone.now() - visit.last_hit_at).total_seconds(), 2)
