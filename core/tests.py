@@ -63,7 +63,21 @@ class VisitEngagementTests(TestCase):
         stats = visit_engagement(SiteVisit.objects.all())
         self.assertEqual(stats['bounces'], 1)
         self.assertEqual(stats['visitors'], 1)
-        self.assertEqual(stats['avg_time_label'], '22 сек')
+        self.assertEqual(stats['avg_time_label'], '40 сек')
+
+    def test_average_is_only_people_who_stayed(self):
+        now = timezone.now()
+        stays = (60, 120, 240, 360, 480, 3)
+        for index, seconds in enumerate(stays):
+            visit = SiteVisit.objects.create(visitor_key=f's:avg-{index}')
+            SiteVisit.objects.filter(pk=visit.pk).update(
+                visited_at=now - timedelta(seconds=seconds),
+                last_hit_at=now,
+            )
+        stats = visit_engagement(SiteVisit.objects.all())
+        self.assertEqual(stats['visitors'], 5)
+        self.assertEqual(stats['bounces'], 1)
+        self.assertEqual(stats['avg_time_label'], '4,2 мин')
 
     def test_open_tab_extends_the_visit(self):
         user = get_user_model().objects.create_user('reader', password='secret')

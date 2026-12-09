@@ -35,9 +35,8 @@ def format_stay(seconds: float) -> str:
 
 
 def visit_engagement(site_qs) -> dict:
-    """Отказ — заход короче 10 секунд. Посетитель — 10 секунд и дольше."""
-    total_seconds = 0.0
-    count = 0
+    """Отказ — короче 10 секунд. Среднее время — только по тем, кто был 10 секунд и дольше."""
+    engaged_seconds = 0.0
     bounces = 0
     visitors = 0
     for started, ended in site_qs.values_list('visited_at', 'last_hit_at').iterator():
@@ -45,13 +44,12 @@ def visit_engagement(site_qs) -> dict:
             continue
         end = ended or started
         seconds = max(0.0, (end - started).total_seconds())
-        count += 1
-        total_seconds += seconds
         if seconds < 10:
             bounces += 1
-        else:
-            visitors += 1
-    average = (total_seconds / count) if count else 0
+            continue
+        visitors += 1
+        engaged_seconds += seconds
+    average = (engaged_seconds / visitors) if visitors else 0
     return {
         'avg_time_label': format_stay(average),
         'bounces': bounces,
