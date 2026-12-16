@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from core.analytics import active_blocked_ips, get_ddos_rate_limits
+from core.analytics import active_blocked_ips, stats_excluded_ips
 from core.models import ProductPageView, SitePresence, SiteVisit
 
 logger = logging.getLogger(__name__)
@@ -64,8 +64,12 @@ def live_stat_cards(request) -> dict:
     tz = timezone.get_current_timezone()
     start = timezone.make_aware(datetime.combine(date_from, time.min), tz)
     end = timezone.make_aware(datetime.combine(date_to, time.max), tz)
-    site_qs = SiteVisit.objects.filter(visited_at__gte=start, visited_at__lte=end)
-    product_qs = ProductPageView.objects.filter(viewed_at__gte=start, viewed_at__lte=end)
+    site_qs = without_excluded_stat_ips(
+        SiteVisit.objects.filter(visited_at__gte=start, visited_at__lte=end)
+    )
+    product_qs = without_excluded_stat_ips(
+        ProductPageView.objects.filter(viewed_at__gte=start, viewed_at__lte=end)
+    )
     engagement = visit_engagement(site_qs)
     return {
         'ok': True,
@@ -78,10 +82,18 @@ def live_stat_cards(request) -> dict:
     }
 
 
+def without_excluded_stat_ips(queryset, field='ip_address'):
+    ips = stats_excluded_ips()
+    if not ips:
+        return queryset
+    return queryset.exclude(**{f'{field}__in': ips})
+
+
 def count_online_now() -> int:
     """Открытые витрины. Телефон и компьютер считаются отдельно и пропадают через 3 секунды."""
     online_since = timezone.now() - ONLINE_WINDOW
-    return SitePresence.objects.filter(last_seen_at__gte=online_since).count()
+    qs = SitePresence.objects.filter(last_seen_at__gte=online_since)
+    return without_excluded_stat_ips(qs).count()
 
 # days=None — особый период (не «N дней до сегодня»)
 STATS_PERIODS = (
@@ -387,8 +399,12 @@ def build_site_stats_context(request, *, default_period='today'):
     start = timezone.make_aware(datetime.combine(date_from, time.min), tz)
     end = timezone.make_aware(datetime.combine(date_to, time.max), tz)
 
-    site_qs = SiteVisit.objects.filter(visited_at__gte=start, visited_at__lte=end)
-    product_qs = ProductPageView.objects.filter(viewed_at__gte=start, viewed_at__lte=end)
+    site_qs = without_excluded_stat_ips(
+        SiteVisit.objects.filter(visited_at__gte=start, visited_at__lte=end)
+    )
+    product_qs = without_excluded_stat_ips(
+        ProductPageView.objects.filter(viewed_at__gte=start, viewed_at__lte=end)
+    )
 
     rows = list(
         product_qs.values(
@@ -408,7 +424,6 @@ def build_site_stats_context(request, *, default_period='today'):
     online_now = count_online_now()
     device_summary = _device_summary(site_qs)
     chart_granularity = chart['granularity']
-    ddos_hits, ddos_window = get_ddos_rate_limits()
 
     return {
         'date_from': date_from.isoformat(),
@@ -432,6 +447,4 @@ def build_site_stats_context(request, *, default_period='today'):
         'has_visits': bool(visit_rows),
         'visits_truncated': total_site_visits > len(visit_rows),
         'device_summary': device_summary,
-        'ddos_rate_limit_hits': ddos_hits,
-        'ddos_rate_window_seconds': ddos_window,
     }, None

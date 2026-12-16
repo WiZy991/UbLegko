@@ -333,28 +333,6 @@
     Заход — один IP в течение 5 минут. Столбец «Хитов» — сколько страниц открыто за эти 5 минут.
   </p>
 
-  <form method="post" class="product-stats__ddos" action="?{{ request.GET.urlencode }}">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="save_ddos_limits">
-    <p class="product-stats__ddos-title">Защита от роботов (блокировка IP)</p>
-    <p class="product-stats__ddos-hint">
-      Каждое открытие страницы — хит. Картинки и пинг «сейчас на сайте» не считаются.
-      Сейчас: {{ ddos_rate_limit_hits }} хитов за {{ ddos_rate_window_seconds }} сек.
-      Столько страниц за это время человек не откроет, робот может — тогда IP закрывается на 1 час.
-    </p>
-    <div>
-      <label for="id_ddos_hits">Хитов</label>
-      <input id="id_ddos_hits" type="number" name="ddos_rate_limit_hits" min="2" max="500" step="1" value="{{ ddos_rate_limit_hits }}" required>
-    </div>
-    <div>
-      <label for="id_ddos_seconds">Секунд</label>
-      <input id="id_ddos_seconds" type="number" name="ddos_rate_window_seconds" min="3" max="300" step="1" value="{{ ddos_rate_window_seconds }}" required>
-    </div>
-    <div>
-      <button type="submit" class="default" style="margin:0;">Сохранить порог</button>
-    </div>
-  </form>
-
   <div class="product-stats__periods" role="group" aria-label="Период">
     {% for item in period_choices %}
       <a

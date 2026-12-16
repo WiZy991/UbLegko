@@ -25,7 +25,17 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                 'fields': ('ddos_rate_limit_hits', 'ddos_rate_window_seconds'),
                 'description': (
                     'Если с одного IP приходит столько хитов за указанное число секунд — '
-                    'IP блокируется на 1 час. Можно менять и на странице «Статистика по сайту».'
+                    'IP блокируется на 1 час.'
+                ),
+            },
+        ),
+        (
+            'Список IP',
+            {
+                'fields': ('stats_excluded_ips',),
+                'description': (
+                    'Эти IP не попадают в статистику сайта: заходы, просмотры карточек, '
+                    'отказы, посетители, среднее время и «сейчас на сайте».'
                 ),
             },
         ),
@@ -52,6 +62,13 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         size = form.base_fields.get('ticker_font_size')
         if size is not None:
             size.widget.attrs.update({'min': 12, 'max': 72})
+        excluded = form.base_fields.get('stats_excluded_ips')
+        if excluded is not None:
+            excluded.widget.attrs.update({
+                'rows': 8,
+                'style': 'width: 100%; max-width: 100%; box-sizing: border-box;',
+                'placeholder': 'Один IP в строке',
+            })
         return form
 
     def has_add_permission(self, request):

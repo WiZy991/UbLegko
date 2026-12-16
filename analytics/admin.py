@@ -12,7 +12,6 @@ from core.analytics import (
     active_blocked_ip_rows,
     block_ip_manual,
     prune_old_search_queries,
-    save_ddos_rate_limits,
     unblock_ip,
 )
 
@@ -84,21 +83,6 @@ class SiteStatisticsAdmin(admin.ModelAdmin):
                         messages.error(request, f'Не удалось заблокировать IP {ip}.')
                 else:
                     messages.error(request, 'Не указан IP.')
-                return redirect(redirect_url)
-
-            if action == 'save_ddos_limits':
-                try:
-                    hits = int(request.POST.get('ddos_rate_limit_hits') or '')
-                    window = int(request.POST.get('ddos_rate_window_seconds') or '')
-                except (TypeError, ValueError):
-                    messages.error(request, 'Укажите числа: хиты и секунды.')
-                    return redirect(redirect_url)
-
-                hits, window = save_ddos_rate_limits(hits, window)
-                messages.success(
-                    request,
-                    f'Защита обновлена: блок при {hits} хитах за {window} сек.',
-                )
                 return redirect(redirect_url)
 
         context, redirect_response = build_site_stats_context(request)

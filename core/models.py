@@ -153,6 +153,15 @@ class SiteSettings(models.Model):
         default=10,
         help_text='Окно времени в секундах для подсчёта хитов.',
     )
+    stats_excluded_ips = models.TextField(
+        'Список IP',
+        blank=True,
+        default='',
+        help_text=(
+            'По одному IP в строке. Эти адреса не входят в заходы, просмотры карточек, '
+            'отказы, посетителей, среднее время и «сейчас на сайте».'
+        ),
+    )
     ticker_text = models.TextField(
         'Текст',
         blank=True,
@@ -258,6 +267,7 @@ class SitePresence(models.Model):
     """Открытая витрина. Телефон и компьютер считаются по отдельности."""
 
     presence_key = models.CharField('Браузер', max_length=64, unique=True)
+    ip_address = models.GenericIPAddressField('IP', null=True, blank=True)
     last_seen_at = models.DateTimeField('Последний сигнал', db_index=True)
 
     class Meta:
@@ -308,6 +318,7 @@ class ProductPageView(models.Model):
         verbose_name='Товар',
     )
     visitor_key = models.CharField('Посетитель', max_length=64, db_index=True)
+    ip_address = models.GenericIPAddressField('IP', null=True, blank=True, db_index=True)
     viewed_at = models.DateTimeField('Когда', auto_now_add=True, db_index=True)
 
     class Meta:

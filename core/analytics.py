@@ -26,6 +26,29 @@ _MIN_RATE_WINDOW = 3
 _MAX_RATE_WINDOW = 300
 
 
+def stats_excluded_ips() -> set[str]:
+    """IP, которые не учитываются ни в одной цифре статистики сайта."""
+    try:
+        from core.models import SiteSettings
+
+        raw = SiteSettings.load().stats_excluded_ips or ''
+    except Exception:
+        logger.exception('Не удалось прочитать список IP для статистики')
+        return set()
+
+    found: set[str] = set()
+    for line in raw.replace(',', '\n').replace(';', '\n').splitlines():
+        ip = line.strip()
+        if not ip:
+            continue
+        try:
+            validate_ipv46_address(ip)
+        except ValidationError:
+            continue
+        found.add(ip)
+    return found
+
+
 def get_ddos_rate_limits() -> tuple[int, int]:
     """Актуальные пороги DDoS из настроек сайта (хиты, секунды)."""
     try:
@@ -375,13 +398,17 @@ def touch_site_presence(request) -> None:
         key = presence_key_for_request(request)
         if not key:
             return
+        ip = client_ip_for_request(request)
+        if ip and ip in stats_excluded_ips():
+            SitePresence.objects.filter(presence_key=key).delete()
+            return
         now = timezone.now()
-        updated = SitePresence.objects.filter(presence_key=key).update(last_seen_at=now)
+        updated = SitePresence.objects.filter(presence_key=key).update(last_seen_at=now, ip_address=ip)
         if not updated:
             try:
-                SitePresence.objects.create(presence_key=key, last_seen_at=now)
+                SitePresence.objects.create(presence_key=key, ip_address=ip, last_seen_at=now)
             except IntegrityError:
-                SitePresence.objects.filter(presence_key=key).update(last_seen_at=now)
+                SitePresence.objects.filter(presence_key=key).update(last_seen_at=now, ip_address=ip)
         SitePresence.objects.filter(last_seen_at__lt=now - timedelta(minutes=2)).delete()
         _touch_open_visit_clock(request, now)
     except Exception:
@@ -499,7 +526,11 @@ def record_product_view(request, product) -> None:
         from core.models import ProductPageView
 
         key = visitor_key_for_request(request)
-        ProductPageView.objects.create(product_id=product.pk, visitor_key=key)
+        ProductPageView.objects.create(
+            product_id=product.pk,
+            visitor_key=key,
+            ip_address=client_ip_for_request(request),
+        )
     except Exception:
         logger.exception('Не удалось записать просмотр product_id=%s', getattr(product, 'pk', None))
 
