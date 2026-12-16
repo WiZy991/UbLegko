@@ -160,8 +160,30 @@ def query_tokens(q: str) -> list[str]:
     return [t for t in re.split(r'[\s,;]+', (q or '').strip()) if len(t) >= 2]
 
 
+# Длинные окончания раньше коротких: «индукционной» → «индукционн», не «индукционно».
+_RU_ENDINGS = (
+    'иями', 'ями', 'ами', 'ого', 'его', 'ому', 'ему', 'ыми', 'ими',
+    'ая', 'яя', 'ое', 'ее', 'ые', 'ие', 'ой', 'ый', 'ий', 'ою', 'ею', 'ую', 'юю',
+    'ах', 'ях', 'ам', 'ям', 'ов', 'ев', 'ом', 'ем',
+    'а', 'я', 'ы', 'и', 'у', 'ю', 'е', 'о',
+)
+
+
+def _ru_ending_stem(word: str) -> str:
+    """Общий корень для плита/плиты и индукционная/индукционной."""
+    w = (word or '').casefold().replace('ё', 'е')
+    if len(w) < 4:
+        return ''
+    for ending in _RU_ENDINGS:
+        if len(w) <= len(ending) + 2:
+            continue
+        if w.endswith(ending):
+            return w[:-len(ending)]
+    return ''
+
+
 def stem_variants(word: str) -> list[str]:
-    """Варианты слова с укороченным окончанием (пятновыводитель / пятновыводители)."""
+    """Варианты слова с укороченным окончанием (пятновыводитель / пятновыводители, плита / плиты)."""
     w = (word or '').strip()
     if not w:
         return []
@@ -170,11 +192,14 @@ def stem_variants(word: str) -> list[str]:
         stems.append(w[:-1])
     if len(w) >= 8:
         stems.append(w[:-2])
+    ending_stem = _ru_ending_stem(w)
+    if ending_stem:
+        stems.append(ending_stem)
     seen = set()
     result = []
     for stem in stems:
-        key = stem.casefold()
-        if key in seen:
+        key = stem.casefold().replace('ё', 'е')
+        if key in seen or len(key) < 3:
             continue
         seen.add(key)
         result.append(stem)
@@ -333,11 +358,12 @@ def filter_products_by_query(qs, q: str, *, prefix_only: bool = False):
     if not variants:
         return qs.none() if prefix_only else qs
 
-    # Подсказки — по префиксу/индексу без жёсткой перепроверки (иначе «Alf» не найдёт Alfa).
+    # Подсказки ищут чуть шире по индексу, но оставляем только то,
+    # что реально есть в названии и описании — как на странице «Найти».
     if prefix_only:
-        return qs.filter(name_prefix_q(variants) | description_search_q(q)).distinct()
-
-    candidates = qs.filter(text_search_q(q)).distinct()
+        candidates = qs.filter(name_prefix_q(variants) | text_search_q(q)).distinct()
+    else:
+        candidates = qs.filter(text_search_q(q)).distinct()
     matching_ids = [
         product.pk
         for product in candidates.select_related('category').iterator(chunk_size=200)

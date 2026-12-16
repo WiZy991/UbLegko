@@ -209,3 +209,35 @@ class SearchRelevanceTests(TestCase):
         found = list(filter_products_by_query(qs, 'для душ'))
         self.assertIn(gel, found)
         self.assertNotIn(floor, found)
+
+
+class SearchWordFormsTests(TestCase):
+    def setUp(self):
+        cat = Category.objects.create(name='Кухня', slug='cooktop-cat')
+        other_cat = Category.objects.create(name='Полы', slug='floor-cat-2')
+        self.cooktop = Product.objects.create(
+            name='J2',
+            category=cat,
+            price='100.00',
+            description='Средство для индукционной плиты',
+        )
+        self.other = Product.objects.create(
+            name='Для пола',
+            category=other_cat,
+            price='50.00',
+            description='Моющее для пола',
+        )
+
+    def test_plita_and_plity_find_the_same_product(self):
+        qs = Product.objects.filter(is_visible=True)
+        for query in ('плита', 'плиты', 'индукционная плита', 'индукционной плиты'):
+            found = list(filter_products_by_query(qs, query))
+            self.assertIn(self.cooktop, found, query)
+            self.assertNotIn(self.other, found, query)
+
+    def test_suggest_and_search_page_agree(self):
+        qs = Product.objects.filter(is_visible=True)
+        page = list(filter_products_by_query(qs, 'плиты', prefix_only=False))
+        suggest = list(filter_products_by_query(qs, 'плиты', prefix_only=True))
+        self.assertEqual({p.pk for p in page}, {p.pk for p in suggest})
+        self.assertIn(self.cooktop, page)
