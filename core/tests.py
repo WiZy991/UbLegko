@@ -97,6 +97,19 @@ class VisitEngagementTests(TestCase):
         self.assertEqual(cards['engaged_visitors'], 1)
         self.assertEqual(cards['online_now'], 1)
 
+    def test_visit_without_ip_stays_in_stats_when_list_is_filled(self):
+        SiteSettings.load()
+        SiteSettings.objects.filter(pk=1).update(stats_excluded_ips='203.0.113.8')
+        now = timezone.now()
+        blank = SiteVisit.objects.create(visitor_key='s:blank', ip_address=None)
+        SiteVisit.objects.filter(pk=blank.pk).update(
+            visited_at=now - timedelta(seconds=30),
+            last_hit_at=now,
+        )
+        cards = live_stat_cards(RequestFactory().get('/', {'period': 'today'}))
+        self.assertEqual(cards['total_site_visits'], 1)
+        self.assertEqual(cards['engaged_visitors'], 1)
+
     def test_open_tab_extends_the_visit(self):
         user = get_user_model().objects.create_user('reader', password='secret')
         request = _browser_request(user)

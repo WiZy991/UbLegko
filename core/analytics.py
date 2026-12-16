@@ -416,31 +416,41 @@ def touch_site_presence(request) -> None:
 
 
 def _touch_open_visit_clock(request, now) -> None:
-    """Пока вкладка открыта, двигает конец захода. Так видно, сколько человек был на сайте."""
+    """Пока вкладка открыта, двигает конец захода. Так человек попадает в «посетители»."""
     from core.models import SiteVisit
 
     key = visitor_key_for_request(request)
+    ip = client_ip_for_request(request)
+    if ip and ip in stats_excluded_ips():
+        return
+
+    recent = now - timedelta(minutes=30)
     visit = (
-        SiteVisit.objects.filter(visitor_key=key)
+        SiteVisit.objects.filter(visitor_key=key, visited_at__gte=recent)
         .order_by('-visited_at')
-        .values('id', 'last_hit_at', 'visited_at')
+        .only('id')
         .first()
     )
+    if visit is None and ip:
+        visit = (
+            SiteVisit.objects.filter(
+                ip_address=ip,
+                visited_at__gte=now - timedelta(minutes=5),
+            )
+            .order_by('-visited_at')
+            .only('id')
+            .first()
+        )
     if visit is None:
+        SiteVisit.objects.create(
+            visitor_key=key,
+            ip_address=ip,
+            path='/',
+            device=device_label_for_request(request),
+            hit_count=1,
+        )
         return
-    last = visit['last_hit_at'] or visit['visited_at']
-    if last is None:
-        return
-    gap = (now - last).total_seconds()
-    if gap <= 0:
-        return
-    # С телефона пинг иногда опаздывает больше чем на 15 секунд.
-    # Раньше из-за этого время замирало навсегда: «сейчас на сайте» рос, а посетитель — нет.
-    if gap <= 20:
-        new_last = now
-    else:
-        new_last = last + timedelta(seconds=5)
-    SiteVisit.objects.filter(pk=visit['id']).update(last_hit_at=new_last)
+    SiteVisit.objects.filter(pk=visit.pk).update(last_hit_at=now)
 
 
 def record_site_visit(request) -> None:

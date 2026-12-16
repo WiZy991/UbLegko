@@ -8,7 +8,7 @@ from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.db import DatabaseError
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.functions import ExtractHour, TruncDate, TruncMonth
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -86,7 +86,11 @@ def without_excluded_stat_ips(queryset, field='ip_address'):
     ips = stats_excluded_ips()
     if not ips:
         return queryset
-    return queryset.exclude(**{f'{field}__in': ips})
+    # exclude(ip__in=...) в SQL выкидывает и строки без IP. Их оставляем.
+    listed = list(ips)
+    return queryset.filter(
+        Q(**{f'{field}__isnull': True}) | ~Q(**{f'{field}__in': listed})
+    )
 
 
 def count_online_now() -> int:
