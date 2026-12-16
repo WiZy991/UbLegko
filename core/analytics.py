@@ -425,22 +425,21 @@ def _touch_open_visit_clock(request, now) -> None:
         return
 
     recent = now - timedelta(minutes=30)
-    visit = (
-        SiteVisit.objects.filter(visitor_key=key, visited_at__gte=recent)
-        .order_by('-visited_at')
-        .only('id')
-        .first()
-    )
-    if visit is None and ip:
+    visit = None
+    # Сначала заход именно с этого IP. Иначе телефон, где вы вошли в тот же аккаунт,
+    # дописывает время в домашний заход, а он из статистики исключён.
+    if ip:
         visit = (
-            SiteVisit.objects.filter(
-                ip_address=ip,
-                visited_at__gte=now - timedelta(minutes=5),
-            )
+            SiteVisit.objects.filter(ip_address=ip, visited_at__gte=recent)
             .order_by('-visited_at')
             .only('id')
             .first()
         )
+    if visit is None:
+        same_person = SiteVisit.objects.filter(visitor_key=key, visited_at__gte=recent)
+        if ip:
+            same_person = same_person.filter(ip_address__isnull=True)
+        visit = same_person.order_by('-visited_at').only('id').first()
     if visit is None:
         SiteVisit.objects.create(
             visitor_key=key,
@@ -480,7 +479,7 @@ def record_site_visit(request) -> None:
                     .order_by('-visited_at')
                     .first()
                 )
-            if open_visit is None:
+            else:
                 open_visit = (
                     SiteVisit.objects.select_for_update()
                     .filter(visitor_key=key, visited_at__gt=freeze_since)

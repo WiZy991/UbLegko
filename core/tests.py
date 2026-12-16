@@ -110,6 +110,29 @@ class VisitEngagementTests(TestCase):
         self.assertEqual(cards['total_site_visits'], 1)
         self.assertEqual(cards['engaged_visitors'], 1)
 
+    def test_phone_visit_is_not_hidden_behind_excluded_home_ip(self):
+        user = get_user_model().objects.create_user('owner', password='secret')
+        SiteSettings.load()
+        SiteSettings.objects.filter(pk=1).update(stats_excluded_ips='203.0.113.8')
+        now = timezone.now()
+        home = SiteVisit.objects.create(
+            visitor_key=f'u:{user.pk}',
+            ip_address='203.0.113.8',
+        )
+        SiteVisit.objects.filter(pk=home.pk).update(visited_at=now, last_hit_at=now)
+        request = _browser_request(user)
+        request.META['REMOTE_ADDR'] = '203.0.113.9'
+        record_site_visit(request)
+        phone = SiteVisit.objects.get(ip_address='203.0.113.9')
+        SiteVisit.objects.filter(pk=phone.pk).update(
+            visited_at=now - timedelta(seconds=20),
+            last_hit_at=now,
+        )
+        cards = live_stat_cards(RequestFactory().get('/', {'period': 'today'}))
+        self.assertEqual(cards['total_site_visits'], 1)
+        self.assertEqual(cards['engaged_visitors'], 1)
+        self.assertEqual(SiteVisit.objects.get(pk=home.pk).hit_count, 1)
+
     def test_open_tab_extends_the_visit(self):
         user = get_user_model().objects.create_user('reader', password='secret')
         request = _browser_request(user)
