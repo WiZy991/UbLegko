@@ -432,9 +432,15 @@ def _touch_open_visit_clock(request, now) -> None:
     if last is None:
         return
     gap = (now - last).total_seconds()
-    if gap <= 0 or gap > 15:
+    if gap <= 0:
         return
-    SiteVisit.objects.filter(pk=visit['id']).update(last_hit_at=now)
+    # С телефона пинг иногда опаздывает больше чем на 15 секунд.
+    # Раньше из-за этого время замирало навсегда: «сейчас на сайте» рос, а посетитель — нет.
+    if gap <= 20:
+        new_last = now
+    else:
+        new_last = last + timedelta(seconds=5)
+    SiteVisit.objects.filter(pk=visit['id']).update(last_hit_at=new_last)
 
 
 def record_site_visit(request) -> None:

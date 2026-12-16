@@ -106,6 +106,17 @@ class VisitEngagementTests(TestCase):
         visit = SiteVisit.objects.get()
         self.assertLess((timezone.now() - visit.last_hit_at).total_seconds(), 2)
 
+    def test_late_mobile_ping_still_grows_the_visit(self):
+        user = get_user_model().objects.create_user('phone', password='secret')
+        request = _browser_request(user)
+        record_site_visit(request)
+        past = timezone.now() - timedelta(seconds=40)
+        SiteVisit.objects.update(visited_at=past, last_hit_at=past)
+        touch_site_presence(request)
+        touch_site_presence(request)
+        visit = SiteVisit.objects.get()
+        self.assertGreaterEqual((visit.last_hit_at - visit.visited_at).total_seconds(), 10)
+
     def test_live_cards_follow_the_open_period(self):
         now = timezone.now()
         visit = SiteVisit.objects.create(visitor_key='s:live')
