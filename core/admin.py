@@ -22,20 +22,10 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         (
             'Защита от роботов (DDoS)',
             {
-                'fields': ('ddos_rate_limit_hits', 'ddos_rate_window_seconds'),
+                'fields': ('ddos_rate_limit_hits', 'ddos_rate_window_seconds', 'stats_excluded_ips'),
                 'description': (
                     'Если с одного IP приходит столько хитов за указанное число секунд — '
                     'IP блокируется на 1 час.'
-                ),
-            },
-        ),
-        (
-            'Список IP',
-            {
-                'fields': ('stats_excluded_ips',),
-                'description': (
-                    'Эти IP не попадают в статистику сайта: заходы, просмотры карточек, '
-                    'отказы, посетители, среднее время и «сейчас на сайте».'
                 ),
             },
         ),
