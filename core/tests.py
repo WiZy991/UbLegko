@@ -133,6 +133,27 @@ class VisitEngagementTests(TestCase):
         self.assertEqual(cards['engaged_visitors'], 1)
         self.assertEqual(SiteVisit.objects.get(pk=home.pk).hit_count, 1)
 
+    def test_return_after_five_minutes_is_a_new_visitor(self):
+        now = timezone.now()
+        first = SiteVisit.objects.create(visitor_key='s:return', ip_address='203.0.113.20')
+        SiteVisit.objects.filter(pk=first.pk).update(
+            visited_at=now - timedelta(minutes=20),
+            last_hit_at=now - timedelta(minutes=20) + timedelta(seconds=3),
+        )
+        request = _browser_request(get_user_model().objects.create_user('back', password='secret'))
+        request.META['REMOTE_ADDR'] = '203.0.113.20'
+        record_site_visit(request)
+        self.assertEqual(SiteVisit.objects.filter(ip_address='203.0.113.20').count(), 2)
+        second = SiteVisit.objects.exclude(pk=first.pk).get(ip_address='203.0.113.20')
+        SiteVisit.objects.filter(pk=second.pk).update(
+            visited_at=now - timedelta(seconds=15),
+            last_hit_at=now,
+        )
+        cards = live_stat_cards(RequestFactory().get('/', {'period': 'today'}))
+        self.assertEqual(cards['total_site_visits'], 2)
+        self.assertEqual(cards['bounces'], 1)
+        self.assertEqual(cards['engaged_visitors'], 1)
+
     def test_open_tab_extends_the_visit(self):
         user = get_user_model().objects.create_user('reader', password='secret')
         request = _browser_request(user)

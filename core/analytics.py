@@ -424,22 +424,22 @@ def _touch_open_visit_clock(request, now) -> None:
     if ip and ip in stats_excluded_ips():
         return
 
-    recent = now - timedelta(minutes=30)
+    fresh_since = now - timedelta(minutes=FREEZE_MINUTES)
     visit = None
-    # Сначала заход именно с этого IP. Иначе телефон, где вы вошли в тот же аккаунт,
-    # дописывает время в домашний заход, а он из статистики исключён.
+    # Тот же заход, только если человек был на сайте меньше 5 минут назад.
+    # Иначе возвращение — новый заход и снова может стать посетителем.
     if ip:
         visit = (
-            SiteVisit.objects.filter(ip_address=ip, visited_at__gte=recent)
-            .order_by('-visited_at')
+            SiteVisit.objects.filter(ip_address=ip, last_hit_at__gt=fresh_since)
+            .order_by('-last_hit_at')
             .only('id')
             .first()
         )
     if visit is None:
-        same_person = SiteVisit.objects.filter(visitor_key=key, visited_at__gte=recent)
+        same_person = SiteVisit.objects.filter(visitor_key=key, last_hit_at__gt=fresh_since)
         if ip:
             same_person = same_person.filter(ip_address__isnull=True)
-        visit = same_person.order_by('-visited_at').only('id').first()
+        visit = same_person.order_by('-last_hit_at').only('id').first()
     if visit is None:
         SiteVisit.objects.create(
             visitor_key=key,
@@ -453,7 +453,7 @@ def _touch_open_visit_clock(request, now) -> None:
 
 
 def record_site_visit(request) -> None:
-    """Один логический заход: один IP в окне 5 минут от первого хита."""
+    """Один заход, пока с этого IP есть активность. Пауза больше 5 минут начинает новый."""
     try:
         if not should_track_site_visit(request):
             return
@@ -475,15 +475,15 @@ def record_site_visit(request) -> None:
             if ip:
                 open_visit = (
                     SiteVisit.objects.select_for_update()
-                    .filter(ip_address=ip, visited_at__gt=freeze_since)
-                    .order_by('-visited_at')
+                    .filter(ip_address=ip, last_hit_at__gt=freeze_since)
+                    .order_by('-last_hit_at')
                     .first()
                 )
             else:
                 open_visit = (
                     SiteVisit.objects.select_for_update()
-                    .filter(visitor_key=key, visited_at__gt=freeze_since)
-                    .order_by('-visited_at')
+                    .filter(visitor_key=key, last_hit_at__gt=freeze_since)
+                    .order_by('-last_hit_at')
                     .first()
                 )
 
