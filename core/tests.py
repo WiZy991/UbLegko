@@ -65,6 +65,25 @@ class VisitEngagementTests(TestCase):
         self.assertEqual(stats['visitors'], 1)
         self.assertEqual(stats['avg_time_label'], '40 сек')
 
+    def test_settings_threshold_moves_short_stays_to_bounces(self):
+        SiteSettings.load()
+        SiteSettings.objects.filter(pk=1).update(stats_visitor_seconds=30)
+        now = timezone.now()
+        short = SiteVisit.objects.create(visitor_key='s:twenty')
+        long = SiteVisit.objects.create(visitor_key='s:forty')
+        SiteVisit.objects.filter(pk=short.pk).update(
+            visited_at=now - timedelta(seconds=20),
+            last_hit_at=now,
+        )
+        SiteVisit.objects.filter(pk=long.pk).update(
+            visited_at=now - timedelta(seconds=40),
+            last_hit_at=now,
+        )
+        stats = visit_engagement(SiteVisit.objects.all())
+        self.assertEqual(stats['bounces'], 1)
+        self.assertEqual(stats['visitors'], 1)
+        self.assertEqual(stats['avg_time_label'], '40 сек')
+
     def test_average_is_only_people_who_stayed(self):
         now = timezone.now()
         stays = (60, 120, 240, 360, 480, 3)

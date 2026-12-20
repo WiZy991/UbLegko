@@ -49,6 +49,18 @@ def stats_excluded_ips() -> set[str]:
     return found
 
 
+def stats_visitor_seconds() -> int:
+    """Сколько секунд на сайте нужно, чтобы заход считался посетителем, а не отказом."""
+    try:
+        from core.models import SiteSettings
+
+        seconds = int(getattr(SiteSettings.load(), 'stats_visitor_seconds', None) or 10)
+    except Exception:
+        logger.exception('Не удалось прочитать порог посетителя из настроек')
+        return 10
+    return max(1, min(600, seconds))
+
+
 def get_ddos_rate_limits() -> tuple[int, int]:
     """Актуальные пороги DDoS из настроек сайта (хиты, секунды)."""
     try:

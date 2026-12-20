@@ -9,7 +9,7 @@ from catalog.search_utils import (
     stem_variants,
     text_search_q,
 )
-from catalog.seo_keywords import matches_stain_help_query
+from catalog.seo_keywords import matches_stain_help_query, meta_keywords_string
 
 
 class SearchUtilsTests(SimpleTestCase):
@@ -17,6 +17,11 @@ class SearchUtilsTests(SimpleTestCase):
         stems = stem_variants('пятновыводитель')
         self.assertIn('пятновыводитель', stems)
         self.assertIn('пятновыводител', stems)
+
+    def test_meta_keywords_include_ussuriysk_shop_queries(self):
+        keywords = meta_keywords_string()
+        self.assertIn('лучший магазин моющих средств в уссурийске', keywords)
+        self.assertIn('лучший магазин профессиональной химии в уссурийске', keywords)
 
     def test_matches_stain_help_query_prefixes(self):
         self.assertTrue(matches_stain_help_query('чем отмыть жир'))

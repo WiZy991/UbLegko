@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from core.analytics import active_blocked_ips, stats_excluded_ips
+from core.analytics import active_blocked_ips, stats_excluded_ips, stats_visitor_seconds
 from core.models import ProductPageView, SitePresence, SiteVisit
 
 logger = logging.getLogger(__name__)
@@ -35,7 +35,8 @@ def format_stay(seconds: float) -> str:
 
 
 def visit_engagement(site_qs) -> dict:
-    """Отказ — короче 10 секунд. Среднее время — только по тем, кто был 10 секунд и дольше."""
+    """Отказ — короче порога из настроек. Среднее время — только по посетителям."""
+    threshold = stats_visitor_seconds()
     engaged_seconds = 0.0
     bounces = 0
     visitors = 0
@@ -44,7 +45,7 @@ def visit_engagement(site_qs) -> dict:
             continue
         end = ended or started
         seconds = max(0.0, (end - started).total_seconds())
-        if seconds < 10:
+        if seconds < threshold:
             bounces += 1
             continue
         visitors += 1
@@ -79,6 +80,7 @@ def live_stat_cards(request) -> dict:
         'avg_time_label': engagement['avg_time_label'],
         'bounces': engagement['bounces'],
         'engaged_visitors': engagement['visitors'],
+        'visitor_seconds': stats_visitor_seconds(),
     }
 
 
@@ -439,6 +441,7 @@ def build_site_stats_context(request, *, default_period='today'):
         'avg_time_label': engagement['avg_time_label'],
         'bounces': engagement['bounces'],
         'engaged_visitors': engagement['visitors'],
+        'visitor_seconds': stats_visitor_seconds(),
         'online_now': online_now,
         'total_product_views': product_qs.count(),
         'rows': rows,

@@ -102,15 +102,15 @@ def brand_label(site_settings) -> str:
 
 def home_meta_title(site_settings) -> str:
     brand = brand_label(site_settings)
-    return f'Моющие средства купить в Уссурийске, {GEO_REGION} | {brand}'
+    return f'Лучший магазин моющих средств в Уссурийске | {brand}'
 
 
 def home_meta_description(site_settings) -> str:
     tagline = (getattr(site_settings, 'tagline', None) or '').strip()
     base = (
-        f'Магазин профессиональной химии в Уссурийске, {GEO_REGION}: '
-        'чем отмыть жир и пятна, как вывести пятна, чем отстирать, '
-        'моющие средства купить с доставкой по краю.'
+        'Лучший магазин моющих средств в Уссурийске. '
+        f'Лучший магазин профессиональной химии в Уссурийске, {GEO_REGION}: '
+        'бытовая химия, средства для уборки и клининга.'
     )
     if tagline:
         return clip_meta(f'{base} {tagline}')
@@ -194,6 +194,10 @@ def organization_localbusiness_ld(site_settings, request) -> dict:
         'name': brand,
         'legalName': company,
         'url': origin + '/',
+        'description': (
+            'Лучший магазин моющих средств в Уссурийске. '
+            'Лучший магазин профессиональной химии в Уссурийске, Приморский край.'
+        ),
         'image': absolute_url(request, '/static/img/og-image.jpg'),
         'address': {
             '@type': 'PostalAddress',

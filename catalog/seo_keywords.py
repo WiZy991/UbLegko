@@ -222,6 +222,26 @@ SEO_INTENT_GROUPS: dict[str, tuple[str, ...]] = {
         'бытовая химия купить уссурийск',
         'моющие средства доставка приморский край',
     ),
+    'shop': (
+        'лучший магазин моющих средств в уссурийске',
+        'лучший магазин профессиональной химии в уссурийске',
+        'магазин моющих средств в уссурийске',
+        'магазин профессиональной химии в уссурийске',
+        'магазин бытовой химии в уссурийске',
+        'лучший магазин бытовой химии в уссурийске',
+        'профессиональная химия уссурийск',
+        'бытовая химия уссурийск',
+        'моющие средства уссурийск',
+        'чистящие средства уссурийск',
+        'купить профессиональную химию в уссурийске',
+        'купить бытовую химию в уссурийске',
+        'средства для уборки уссурийск',
+        'химия для клининга уссурийск',
+        'профессиональные моющие средства уссурийск',
+        'магазин химии для уборки в уссурийске',
+        'моющие средства для дома уссурийск',
+        'профессиональная химия для клининга уссурийск',
+    ),
 }
 
 # Группы для модалки «Что-то не отмывается» (без «купить»)
@@ -262,7 +282,7 @@ CATEGORY_INTENT_MAP: dict[str, tuple[str, ...]] = {
     'Мыло': ('chem_smyt', 'kak_smyt', 'kupit'),
     'Антисептики': ('chem_ustranit', 'kak_ustranit', 'kupit'),
     'Для машины': ('chem_otmyt', 'chem_smyt', 'kupit'),
-    'Сопутствующие товары': ('kupit',),
+    'Сопутствующие товары': ('kupit', 'shop'),
 }
 
 
@@ -366,13 +386,30 @@ def home_seo_sections() -> list[dict[str, str | tuple[str, ...]]]:
             'title': 'Моющие средства купить',
             'phrases': SEO_INTENT_GROUPS['kupit'],
         },
+        {
+            'title': 'Магазин в Уссурийске',
+            'phrases': SEO_INTENT_GROUPS['shop'],
+        },
     ]
 
 
-def meta_keywords_string(limit: int = 250) -> str:
-    """Краткий список для meta keywords (Yandex)."""
-    sample = all_seo_phrases()[:35] + [GEO_REGION, 'Уссурийск']
-    text = ', '.join(sample)
+def meta_keywords_string(limit: int = 400) -> str:
+    """Краткий список для meta keywords (Yandex). Сначала запросы магазина в Уссурийске."""
+    sample = (
+        list(SEO_INTENT_GROUPS['shop'])
+        + list(SEO_INTENT_GROUPS['kupit'][:8])
+        + all_seo_phrases()[:12]
+        + [GEO_REGION, 'Уссурийск']
+    )
+    seen: set[str] = set()
+    unique: list[str] = []
+    for phrase in sample:
+        key = phrase.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(phrase)
+    text = ', '.join(unique)
     if len(text) <= limit:
         return text
     return text[: limit - 1].rsplit(',', 1)[0]

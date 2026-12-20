@@ -22,7 +22,12 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         (
             'Защита от роботов (DDoS)',
             {
-                'fields': ('ddos_rate_limit_hits', 'ddos_rate_window_seconds', 'stats_excluded_ips'),
+                'fields': (
+                    'ddos_rate_limit_hits',
+                    'ddos_rate_window_seconds',
+                    'stats_excluded_ips',
+                    'stats_visitor_seconds',
+                ),
                 'description': (
                     'Если с одного IP приходит столько хитов за указанное число секунд — '
                     'IP блокируется на 1 час.'
@@ -59,6 +64,9 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                 'style': 'width: 100%; max-width: 100%; box-sizing: border-box;',
                 'placeholder': 'Один IP в строке',
             })
+        visitor_seconds = form.base_fields.get('stats_visitor_seconds')
+        if visitor_seconds is not None:
+            visitor_seconds.widget.attrs.update({'min': 1, 'max': 600})
         return form
 
     def has_add_permission(self, request):

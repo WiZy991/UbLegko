@@ -377,12 +377,12 @@
     <div class="product-stats__card">
       <div class="product-stats__card-label">Отказы</div>
       <div class="product-stats__card-value" id="site-stat-bounces">{{ bounces }}</div>
-      <div class="product-stats__card-hint">меньше 10 секунд</div>
+      <div class="product-stats__card-hint" id="site-stat-bounce-hint">меньше {{ visitor_seconds }} секунд</div>
     </div>
     <div class="product-stats__card">
       <div class="product-stats__card-label">Посетители</div>
       <div class="product-stats__card-value" id="site-stat-visitors">{{ engaged_visitors }}</div>
-      <div class="product-stats__card-hint">больше 10 секунд</div>
+      <div class="product-stats__card-hint" id="site-stat-visitor-hint">{{ visitor_seconds }} секунд и дольше</div>
     </div>
   </div>
 
@@ -629,6 +629,12 @@
             var next = String(value);
             if (el.textContent !== next) el.textContent = next;
           });
+          if (data.visitor_seconds != null) {
+            var bounceHint = document.getElementById('site-stat-bounce-hint');
+            var visitorHint = document.getElementById('site-stat-visitor-hint');
+            if (bounceHint) bounceHint.textContent = 'меньше ' + data.visitor_seconds + ' секунд';
+            if (visitorHint) visitorHint.textContent = data.visitor_seconds + ' секунд и дольше';
+          }
         })
         .catch(function () {});
     }

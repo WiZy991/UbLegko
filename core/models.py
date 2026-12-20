@@ -162,6 +162,15 @@ class SiteSettings(models.Model):
             'отказы, посетителей, среднее время и «сейчас на сайте».'
         ),
     )
+    stats_visitor_seconds = models.PositiveSmallIntegerField(
+        'Посетитель от, секунд',
+        default=10,
+        validators=[MinValueValidator(1), MaxValueValidator(600)],
+        help_text=(
+            'Заход короче этого времени — отказ. Столько секунд и дольше — посетитель. '
+            'Среднее время считается только по посетителям. От 1 до 600.'
+        ),
+    )
     ticker_text = models.TextField(
         'Текст',
         blank=True,
