@@ -13,13 +13,6 @@
   <div class="catalog-main">
     <div class="catalog-body">
       <h1 class="catalog-home-h1">Каталог</h1>
-      {% if not filters.new and not filters.promo and not filters.in_stock %}
-        <p class="catalog-home-lead">
-          Лучший магазин моющих средств в Уссурийске.
-          Лучший магазин профессиональной химии в Уссурийске, Приморский край:
-          бытовая химия, средства для уборки, стирки и клининга.
-        </p>
-      {% endif %}
       {% if grouped_products %}
         {% for category, items in grouped_products.items %}
           <section class="category-block" id="category-{{ category.slug }}" data-category-section="category-{{ category.slug }}">

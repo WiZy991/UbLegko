@@ -386,10 +386,6 @@ def home_seo_sections() -> list[dict[str, str | tuple[str, ...]]]:
             'title': 'Моющие средства купить',
             'phrases': SEO_INTENT_GROUPS['kupit'],
         },
-        {
-            'title': 'Магазин в Уссурийске',
-            'phrases': SEO_INTENT_GROUPS['shop'],
-        },
     ]
 
 
