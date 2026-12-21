@@ -102,7 +102,7 @@ def brand_label(site_settings) -> str:
 
 def home_meta_title(site_settings) -> str:
     brand = brand_label(site_settings)
-    return f'Лучший магазин моющих средств в Уссурийске | {brand}'
+    return f'Моющие средства купить в Уссурийске, {GEO_REGION} | {brand}'
 
 
 def home_meta_description(site_settings) -> str:
